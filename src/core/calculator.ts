@@ -156,7 +156,20 @@ export class InterestCalculator {
     let currentPrincipal = cleanPrincipal;
     let currentFee = cleanFixedFees;
     let accumulatedInterest = roundToFen(cleanBaseInterest + cleanBasePenalty);
+    // 利息池内部细分：用于区分复利计收范围，且不把已计提复利再滚入基数（复利不计复利）
+    let accruedInterestOnly = cleanBaseInterest;   // 一般利息（基准日前利息 + 期间按罚息利率计提的利息）
+    let accruedPenaltyBase = cleanBasePenalty;     // 基准日前欠付罚息/复利
     let accumulatedDelay = 0;
+
+    // 还款抵充利息池时，按剩余比例同步收缩利息子项，保证后续复利基数随之减少
+    const applyInterestDeduction = (deducted: number) => {
+      const before = accumulatedInterest;
+      if (before <= 0 || deducted <= 0) return;
+      accumulatedInterest = roundToFen(Math.max(0, before - deducted));
+      const ratio = accumulatedInterest / before;
+      accruedInterestOnly = roundToFen(accruedInterestOnly * ratio);
+      accruedPenaltyBase = roundToFen(accruedPenaltyBase * ratio);
+    };
 
     // 统计各类别累计冲减额
     let totalRepaid = 0;
@@ -206,7 +219,7 @@ export class InterestCalculator {
           if (accumulatedInterest > 0 && rem > 0) {
             allocInterest = roundToFen(Math.min(rem, accumulatedInterest));
             rem = roundToFen(rem - allocInterest);
-            accumulatedInterest = roundToFen(accumulatedInterest - allocInterest);
+            applyInterestDeduction(allocInterest);
           }
           // 3. 抵充本金
           if (currentPrincipal > 0 && rem > 0) {
@@ -237,7 +250,7 @@ export class InterestCalculator {
           if (accumulatedInterest > 0 && rem > 0) {
             allocInterest = roundToFen(Math.min(rem, accumulatedInterest));
             rem = roundToFen(rem - allocInterest);
-            accumulatedInterest = roundToFen(accumulatedInterest - allocInterest);
+            applyInterestDeduction(allocInterest);
           }
           // 3. 抵充诉讼费与保全费
           if (currentFee > 0 && rem > 0) {
@@ -355,10 +368,11 @@ export class InterestCalculator {
       if (compoundMode !== 'NONE' && accumulatedInterest > 0) {
         let compoundBase = 0;
         if (compoundMode === 'INT_ONLY') {
-          // 仅对利息计复利（若未严格区分罚复利，按当前滚存利息计收）
-          compoundBase = accumulatedInterest;
+          // 仅对一般利息计复利（不含基准日前欠付罚息，也不含已计提复利）
+          compoundBase = accruedInterestOnly;
         } else if (compoundMode === 'INT_AND_PENALTY') {
-          compoundBase = accumulatedInterest;
+          // 对一般利息与基准日前欠付罚息一并计复利（已计提复利不再滚入基数）
+          compoundBase = roundToFen(accruedInterestOnly + accruedPenaltyBase);
         }
         periodCompound = roundToFen(compoundBase * (penaltyRate / 100) * (days / yearDenominator));
       }
@@ -403,6 +417,7 @@ export class InterestCalculator {
 
       // 将本段产生的新罚息、新复利滚入累计池，迟延金滚入迟延金池
       accumulatedInterest = roundToFen(accumulatedInterest + periodPenalty + periodCompound);
+      accruedInterestOnly = roundToFen(accruedInterestOnly + periodPenalty);
       accumulatedDelay = roundToFen(accumulatedDelay + periodDelay);
 
       const subtotal = roundToFen(periodPenalty + periodCompound + periodDelay);
@@ -573,16 +588,21 @@ export function calculatePerAgreement(
       penaltyMultiple = Math.round((loan.penaltyRate / loan.annualRate) * 10000) / 10000;
     }
 
+    // 协议自载年利率的优先级高于全局计息模式：
+    // 附表若已载明该协议执行年利率，则直接作为本协议固定利率，避免在 LPR/基准模式下被整体忽略。
+    const hasOwnRate = Number.isFinite(loan.annualRate) && (loan.annualRate as number) > 0;
+
     const loanParams: CalculationParams = {
       ...baseParams,
       baseDate: loan.cutoffDate || baseParams.baseDate,
+      rateMode: hasOwnRate ? 'FIXED' : baseParams.rateMode,
       principal: roundToFen(loan.principal),
       baseInterest: roundToFen(loan.baseInterest || 0),
       basePenalty: roundToFen(loan.basePenalty || 0),
       // 诉讼费/保全费为客户级合并债务，不在协议层抵充
       litigationFee: 0,
       preservationFee: 0,
-      fixedRate: loan.annualRate !== undefined ? loan.annualRate : baseParams.fixedRate,
+      fixedRate: hasOwnRate ? (loan.annualRate as number) : baseParams.fixedRate,
       penaltyMultiple,
       repayments: matched,
     };
@@ -624,7 +644,14 @@ export function mergeAgreementCalcResults(
     .flatMap(item => item.result.settlement.allocations)
     .sort((a, b) => a.date.localeCompare(b.date));
 
-  const remainingFee = clientFees;
+  // 各协议结清后的溢缴款，按法定清偿顺序（费用优先）抵充客户级诉讼费/保全费，
+  // 剩余未抵部分才继续计入执行结欠净额。
+  const agreementSurplus = sum(r => r.settlement.surplusTotal);
+  const surplusAppliedToFee = roundToFen(Math.min(clientFees, agreementSurplus));
+  const remainingFee = roundToFen(clientFees - surplusAppliedToFee);
+  const allocatedFeeTotal = roundToFen(
+    sum(r => r.settlement.allocatedFeeTotal) + surplusAppliedToFee
+  );
   const netDebt = roundToFen(sum(r => r.netDebt) + remainingFee);
   const totalDebt = roundToFen(sum(r => r.totalDebt) + clientFees);
 
@@ -641,11 +668,11 @@ export function mergeAgreementCalcResults(
     delayInterestTarget: sum(r => r.settlement.delayInterestTarget),
     totalDebtTarget: totalDebt,
     totalRepaid: sum(r => r.settlement.totalRepaid),
-    allocatedFeeTotal: 0,
+    allocatedFeeTotal,
     allocatedInterestTotal: sum(r => r.settlement.allocatedInterestTotal),
     allocatedPrincipalTotal: sum(r => r.settlement.allocatedPrincipalTotal),
     allocatedDelayTotal: sum(r => r.settlement.allocatedDelayTotal),
-    surplusTotal: sum(r => r.settlement.surplusTotal),
+    surplusTotal: roundToFen(agreementSurplus - surplusAppliedToFee),
     remainingFee,
     remainingPrincipal: sum(r => r.settlement.remainingPrincipal),
     remainingInterest: sum(r => r.settlement.remainingInterest),
@@ -679,7 +706,7 @@ export function mergeAgreementCalcResults(
     totalDebt,
     totalRepaid: sum(r => r.totalRepaid),
     totalRepaidPrincipal: sum(r => r.totalRepaidPrincipal),
-    totalRepaidFee: 0,
+    totalRepaidFee: allocatedFeeTotal,
     totalRepaidInterest: sum(r => r.totalRepaidInterest),
     totalRepaidDelay: sum(r => r.totalRepaidDelay),
     netDebt,
