@@ -1,8 +1,8 @@
 import * as pdfjsLib from 'pdfjs-dist';
 import { cleanDocumentText, TextCleanResult } from './textCleaner';
 
-// 配置 pdfjs worker
-pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version || '3.11.174'}/pdf.worker.min.js`;
+// 配置 pdfjs worker：使用 public/ 下自托管副本，避免离线/内网环境依赖外部 CDN
+pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';
 
 export interface PDFExtractOptions {
   onProgress?: (current: number, total: number, pageTextLength: number) => void;
@@ -138,7 +138,7 @@ export async function extractTextFromPDF(
     const arrayBuffer = await file.arrayBuffer();
     const loadingTask = pdfjsLib.getDocument({
       data: arrayBuffer,
-      cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',
+      cMapUrl: '/cmaps/',
       cMapPacked: true,
     });
 

@@ -1,12 +1,25 @@
 import { CalculationParams, RepaymentRecord } from '../core/types';
 import { roundToFen, normalizeAgreementNo } from '../core/calculator';
 import { LLMConfig, LLMPreset, ParsedAnalysisResult, BatchCaseClient, BatchClientLoan } from './llmTypes';
-import { getAuthHeaders } from './authService';
+import { getAuthHeaders, getSession } from './authService';
 import { parseRepaymentReceiptFromText, normalizeDate } from '../parser/repaymentReceiptParser';
 import { JUDGMENT_PARSER_PROMPT } from '../parser/prompt';
 import dayjs from 'dayjs';
 
 const STORAGE_KEY = 'FINANCIAL_AGENT_LLM_CONFIG';
+
+/**
+ * localStorage key 按登录用户隔离：避免不同用户共用同一份配置，
+ * 也避免登出后仍残留上一位用户的 API Key。
+ */
+function storageKeyForUser(): string {
+  try {
+    const username = getSession()?.username;
+    return username ? `${STORAGE_KEY}::${username}` : STORAGE_KEY;
+  } catch {
+    return STORAGE_KEY;
+  }
+}
 
 /**
  * 常用厂商预设配置，提供开箱即用的标准 URL 与 Model
@@ -95,7 +108,7 @@ export function fixIncompleteApiUrl(url: string): { fixedUrl: string; hasSuggest
  */
 export function loadLLMConfig(): LLMConfig {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(storageKeyForUser());
     if (!raw) return { ...DEFAULT_LLM_CONFIG };
     const parsed = JSON.parse(raw);
     // 历史配置迁移：统一使用国内模型标识 deepseek-flash
@@ -113,9 +126,20 @@ export function loadLLMConfig(): LLMConfig {
  */
 export function saveLLMConfig(config: LLMConfig): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+    localStorage.setItem(storageKeyForUser(), JSON.stringify(config));
   } catch (err) {
     console.error('无法持久化保存 LLM 配置:', err);
+  }
+}
+
+/**
+ * 清理当前登录用户的本地 LLM 配置（登出时调用，避免 API Key 残留）
+ */
+export function clearLLMConfigForCurrentUser(): void {
+  try {
+    localStorage.removeItem(storageKeyForUser());
+  } catch {
+    /* 忽略 */
   }
 }
 
@@ -396,6 +420,28 @@ export function extractJSONFromLLMOutput(rawText: string): any {
   throw new Error(`大模型输出中未找到合法的 JSON 格式数据。原始输出片段: ${rawText.slice(0, 200)}...`);
 }
 
+/** 统一字符串归一化：null/undefined/对象等非法值回落默认，避免渲染时 TypeError */
+function asString(value: unknown, fallback = ''): string {
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  if (typeof value === 'boolean') return String(value);
+  return fallback;
+}
+
+/** 统一数字归一化：非有限值（NaN/Infinity/'abc'）回落 undefined，交由上层决定默认值 */
+function asFiniteNumber(value: unknown): number | undefined {
+  if (value === null || value === undefined || value === '') return undefined;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : undefined;
+}
+
+/** 统一日期归一化：非法日期回落 fallback，避免 dayjs 生成 Invalid Date 污染计算 */
+function asValidDate(value: unknown, fallback: string): string {
+  const s = asString(value).trim();
+  if (s.length < 8) return fallback;
+  return dayjs(s).isValid() ? s : fallback;
+}
+
 /**
  * 校验并规范化大模型抽取的要素参数
  */
@@ -404,17 +450,17 @@ function normalizeExtractedParams(rawJson: any): { params: CalculationParams; ex
 
   // 核心参数校验与回退（所有金额统一精确到分位）
   const params: CalculationParams = {
-    baseDate: typeof rawJson.baseDate === 'string' && rawJson.baseDate.length >= 8 ? rawJson.baseDate : today,
+    baseDate: asValidDate(rawJson.baseDate, today),
     endDate: today,
-    principal: roundToFen(Number(rawJson.principal) || 0),
-    baseInterest: roundToFen(Number(rawJson.baseInterest) || 0),
-    basePenalty: roundToFen(Number(rawJson.basePenalty) || 0),
+    principal: roundToFen(asFiniteNumber(rawJson.principal) || 0),
+    baseInterest: roundToFen(asFiniteNumber(rawJson.baseInterest) || 0),
+    basePenalty: roundToFen(asFiniteNumber(rawJson.basePenalty) || 0),
     rateMode: ['LPR', 'BENCHMARK', 'FIXED'].includes(rawJson.rateMode) ? rawJson.rateMode : 'LPR',
     lprTerm: rawJson.lprTerm === '1Y' ? '1Y' : '5Y',
-    lprBp: Number(rawJson.lprBp) || 0,
-    lprFloatRatio: Number(rawJson.lprFloatRatio) || 0,
-    fixedRate: rawJson.fixedRate ? Number(rawJson.fixedRate) : undefined,
-    penaltyMultiple: Number(rawJson.penaltyMultiple) || 1.5,
+    lprBp: asFiniteNumber(rawJson.lprBp) || 0,
+    lprFloatRatio: asFiniteNumber(rawJson.lprFloatRatio) || 0,
+    fixedRate: asFiniteNumber(rawJson.fixedRate),
+    penaltyMultiple: asFiniteNumber(rawJson.penaltyMultiple) || 1.5,
     compoundMode: ['INT_ONLY', 'INT_AND_PENALTY', 'NONE'].includes(rawJson.compoundMode) ? rawJson.compoundMode : 'INT_AND_PENALTY',
     delayInterestEnabled: rawJson.delayInterestEnabled !== false,
   };
@@ -424,31 +470,38 @@ function normalizeExtractedParams(rawJson: any): { params: CalculationParams; ex
     : '大模型已完成裁判要素归纳，未返回详细理由文本。';
 
   const rawBatchClients = Array.isArray(rawJson.batchClients) ? rawJson.batchClients : [];
-  const batchClients: BatchCaseClient[] = rawBatchClients.map((c: any, index: number) => ({
-    id: String(c.id || index + 1),
-    caseNo: c.caseNo || rawJson.caseNo,
-    defendant: c.defendant || `客户_${index + 1}`,
-    gender: c.gender,
-    nation: c.nation,
-    idCard: c.idCard,
-    idAddress: c.idAddress,
-    principal: roundToFen(Number(c.principal) || 0),
-    baseInterest: roundToFen(Number(c.baseInterest) || 0),
-    basePenalty: roundToFen(Number(c.basePenalty) || 0),
-    baseCompound: roundToFen(Number(c.baseCompound) || 0),
-    cutoffDate: typeof c.cutoffDate === 'string' && c.cutoffDate.length >= 8 ? c.cutoffDate : (rawJson.baseDate || today),
-    litigationFee: roundToFen(Number(c.litigationFee) || 0),
-    preservationFee: roundToFen(Number(c.preservationFee) || 0),
-    annualRate: c.annualRate !== undefined && c.annualRate !== null ? Number(c.annualRate) : (c.fixedRate !== undefined ? Number(c.fixedRate) : undefined),
-    fixedRate: c.fixedRate !== undefined && c.fixedRate !== null ? Number(c.fixedRate) : (c.annualRate !== undefined ? Number(c.annualRate) : undefined),
-    penaltyRate: c.penaltyRate !== undefined && c.penaltyRate !== null ? Number(c.penaltyRate) : undefined,
-    penaltyMultiple: c.penaltyMultiple !== undefined && c.penaltyMultiple !== null ? Number(c.penaltyMultiple) : undefined,
-    rateMode: (['FIXED', 'LPR', 'BENCHMARK'].includes(c.rateMode) ? c.rateMode : undefined),
-    lprTerm: (['1Y', '5Y'].includes(c.lprTerm) ? c.lprTerm : undefined),
-    lprBp: c.lprBp !== undefined && c.lprBp !== null ? Number(c.lprBp) : undefined,
-    executionDueDate: typeof c.executionDueDate === 'string' && c.executionDueDate.length >= 8 ? normalizeDate(c.executionDueDate) : undefined,
-    notes: c.notes,
-  }));
+  const batchClients: BatchCaseClient[] = rawBatchClients.map((c: any, index: number) => {
+    const fallbackCutoff = asValidDate(rawJson.baseDate, today);
+    const annualRate = asFiniteNumber(c.annualRate);
+    const fixedRate = asFiniteNumber(c.fixedRate);
+    const executionDueDate = asValidDate(c.executionDueDate, '');
+
+    return {
+      id: asString(c.id, String(index + 1)),
+      caseNo: asString(c.caseNo, asString(rawJson.caseNo)),
+      defendant: asString(c.defendant, `客户_${index + 1}`) || `客户_${index + 1}`,
+      gender: asString(c.gender) || undefined,
+      nation: asString(c.nation) || undefined,
+      idCard: asString(c.idCard) || undefined,
+      idAddress: asString(c.idAddress) || undefined,
+      principal: roundToFen(asFiniteNumber(c.principal) || 0),
+      baseInterest: roundToFen(asFiniteNumber(c.baseInterest) || 0),
+      basePenalty: roundToFen(asFiniteNumber(c.basePenalty) || 0),
+      baseCompound: roundToFen(asFiniteNumber(c.baseCompound) || 0),
+      cutoffDate: asValidDate(c.cutoffDate, fallbackCutoff),
+      litigationFee: roundToFen(asFiniteNumber(c.litigationFee) || 0),
+      preservationFee: roundToFen(asFiniteNumber(c.preservationFee) || 0),
+      annualRate: annualRate ?? fixedRate,
+      fixedRate: fixedRate ?? annualRate,
+      penaltyRate: asFiniteNumber(c.penaltyRate),
+      penaltyMultiple: asFiniteNumber(c.penaltyMultiple),
+      rateMode: (['FIXED', 'LPR', 'BENCHMARK'].includes(c.rateMode) ? c.rateMode : undefined),
+      lprTerm: (['1Y', '5Y'].includes(c.lprTerm) ? c.lprTerm : undefined),
+      lprBp: asFiniteNumber(c.lprBp),
+      executionDueDate: executionDueDate ? normalizeDate(executionDueDate) : undefined,
+      notes: asString(c.notes) || undefined,
+    };
+  });
 
   // 3.1 解析每位客户名下的分协议号贷款明细（同一被告多协议号场景，逐行独立计息）
   batchClients.forEach((c, idx) => {
@@ -456,17 +509,17 @@ function normalizeExtractedParams(rawJson: any): { params: CalculationParams; ex
     const loans: BatchClientLoan[] = rawLoans
       .filter((l: any) => l && (l.agreementNo || l.loanAgreementNo))
       .map((l: any) => ({
-        agreementNo: normalizeAgreementNo(String(l.agreementNo || l.loanAgreementNo || '')),
-        principal: roundToFen(Number(l.principal) || 0),
-        baseInterest: roundToFen(Number(l.baseInterest) || 0),
-        basePenalty: roundToFen(Number(l.basePenalty) || 0),
-        baseCompound: roundToFen(Number(l.baseCompound) || 0),
-        annualRate: l.annualRate !== undefined && l.annualRate !== null ? Number(l.annualRate) : undefined,
-        penaltyRate: l.penaltyRate !== undefined && l.penaltyRate !== null ? Number(l.penaltyRate) : undefined,
-        termMonths: l.termMonths !== undefined && l.termMonths !== null ? Number(l.termMonths) : undefined,
-        loanStartDate: l.loanStartDate ? normalizeDate(l.loanStartDate) : undefined,
-        loanDueDate: l.loanDueDate ? normalizeDate(l.loanDueDate) : undefined,
-        cutoffDate: typeof l.cutoffDate === 'string' && l.cutoffDate.length >= 8 ? normalizeDate(l.cutoffDate) : undefined,
+        agreementNo: normalizeAgreementNo(asString(l.agreementNo || l.loanAgreementNo)),
+        principal: roundToFen(asFiniteNumber(l.principal) || 0),
+        baseInterest: roundToFen(asFiniteNumber(l.baseInterest) || 0),
+        basePenalty: roundToFen(asFiniteNumber(l.basePenalty) || 0),
+        baseCompound: roundToFen(asFiniteNumber(l.baseCompound) || 0),
+        annualRate: asFiniteNumber(l.annualRate),
+        penaltyRate: asFiniteNumber(l.penaltyRate),
+        termMonths: asFiniteNumber(l.termMonths),
+        loanStartDate: asValidDate(l.loanStartDate, '') ? normalizeDate(asString(l.loanStartDate)) : undefined,
+        loanDueDate: asValidDate(l.loanDueDate, '') ? normalizeDate(asString(l.loanDueDate)) : undefined,
+        cutoffDate: asValidDate(l.cutoffDate, '') ? normalizeDate(asString(l.cutoffDate)) : undefined,
       }));
     if (loans.length > 0) {
       c.loans = loans;
@@ -478,20 +531,24 @@ function normalizeExtractedParams(rawJson: any): { params: CalculationParams; ex
   // 4. 解析还款扣款明细记录
   const rawRepayments = Array.isArray(rawJson.repayments) ? rawJson.repayments : [];
   const repayments: RepaymentRecord[] = rawRepayments.map((r: any, index: number) => {
-    const d = normalizeDate(r.date || '');
-    const isAfterBase = dayjs(d).isAfter(dayjs(params.baseDate));
+    const rawDate = asString(r.date).trim();
+    const parsedDate = dayjs(rawDate);
+    // 日期非法时保留原始文本但标记为未选中，避免 Invalid Date 进入计息链路
+    const dateValid = rawDate.length >= 8 && parsedDate.isValid();
+    const d = dateValid ? normalizeDate(rawDate) : rawDate;
+    const isAfterBase = dateValid && parsedDate.isAfter(dayjs(params.baseDate));
     return {
-      id: String(r.id || index + 1),
-      serialNo: r.serialNo || `FLOW_${index + 1}`,
+      id: asString(r.id, String(index + 1)),
+      serialNo: asString(r.serialNo, `FLOW_${index + 1}`),
       date: d,
-      principal: roundToFen(Number(r.principal) || 0),
-      interest: roundToFen(Number(r.interest) || 0),
-      penalty: roundToFen(Number(r.penalty) || 0),
-      compound: roundToFen(Number(r.compound) || 0),
-      totalAmount: roundToFen(Number(r.totalAmount) || 0),
+      principal: roundToFen(asFiniteNumber(r.principal) || 0),
+      interest: roundToFen(asFiniteNumber(r.interest) || 0),
+      penalty: roundToFen(asFiniteNumber(r.penalty) || 0),
+      compound: roundToFen(asFiniteNumber(r.compound) || 0),
+      totalAmount: roundToFen(asFiniteNumber(r.totalAmount) || 0),
       selected: typeof r.selected === 'boolean' ? r.selected : isAfterBase,
-      agreementNo: r.agreementNo ? normalizeAgreementNo(String(r.agreementNo)) : undefined,
-      remark: r.remark || (isAfterBase ? '判决后还款冲减' : '判决前还款'),
+      agreementNo: asString(r.agreementNo) ? normalizeAgreementNo(asString(r.agreementNo)) : undefined,
+      remark: asString(r.remark) || (dateValid ? (isAfterBase ? '判决后还款冲减' : '判决前还款') : '还款日期无法识别'),
     };
   });
 

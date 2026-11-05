@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AgentUI } from './ui/AgentUI';
 import { LoginGate } from './ui/LoginGate';
 import { getSession, logout, ClaimlexSession } from './services/authService';
+import { clearLLMConfigForCurrentUser } from './services/llmService';
 
 export default function App() {
   const [session, setSession] = useState<ClaimlexSession | null>(() => getSession());
@@ -20,6 +21,7 @@ export default function App() {
       <AgentUI
         sessionUsername={session.username}
         onLogout={() => {
+          clearLLMConfigForCurrentUser();
           logout();
           setSession(null);
         }}

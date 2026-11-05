@@ -1,0 +1,6 @@
+# ClaimLex Cloudflare Pages Functions 环境变量示例
+# 本地用 wrangler pages dev 时复制为 .dev.vars；线上在 Pages 项目设置中配置同名变量。
+# 留空则回落到内置演示凭据（仅限公开演示环境）。
+CLAIMLEX_USER=your-username
+CLAIMLEX_PASS=your-password
+CLAIMLEX_SESSION_SECRET=change-me-to-a-long-random-string

@@ -142,6 +142,18 @@ ClaimLex 系统架构
 
 ## 5. 本地运行与开发
 
+### 演示模式与生产部署（重要）
+
+当前仓库同时充当**公开演示站点**，因此保留了可直接使用的演示登录凭据（集中定义在 `functions/_shared/security.ts`，代码内已标注用途）。鉴权配置优先读取环境变量，缺失时才回落到演示值：
+
+| 变量 | 作用 | 本地读取位置 | 边缘读取位置 |
+| --- | --- | --- | --- |
+| `CLAIMLEX_USER` | 登录用户名 | `.env`（参考 `.env.example`） | `.dev.vars` / Pages 控制台（参考 `.dev.vars.example`） |
+| `CLAIMLEX_PASS` | 登录密码 | 同上 | 同上 |
+| `CLAIMLEX_SESSION_SECRET` | 会话 HMAC 签名密钥 | 同上 | 同上 |
+
+**若将来该系统承载真实客户数据，必须改为 fail-closed**：仅从环境变量读取，缺失即拒绝服务（登录/代理返回 500），并替换演示密钥；严禁把演示默认值带进真实部署。生产环境还应叠加 Cloudflare WAF Rate Limiting（边缘函数内的限流仅在单实例内尽力而为）。
+
 ### 环境准备
 
 确保本地已安装 [Node.js](https://nodejs.org/)（推荐 Node 18+）。
