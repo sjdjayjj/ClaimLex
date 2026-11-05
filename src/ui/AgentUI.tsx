@@ -1026,7 +1026,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                 </span>
               </div>
 
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white flex items-center gap-3">
+              <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight text-white flex items-center gap-3">
                 <Scale className="w-8 h-8 text-blue-400" />
                 基于大模型 Agent 的金融借贷纠纷智能裁判与债权清算助理
               </h1>
@@ -1080,10 +1080,10 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
           </div>
 
           {/* 导航 Tab */}
-          <div className="flex items-center gap-2 mt-6 pt-4 border-t border-slate-800/80">
+          <div className="flex flex-wrap items-stretch gap-2 mt-6 pt-4 border-t border-slate-800/80">
             <button
               onClick={() => setActiveTab('agent')}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${
+              className={`px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition-all flex items-center gap-2 ${
                 activeTab === 'agent'
                   ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20'
                   : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
@@ -1093,7 +1093,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
             </button>
             <button
               onClick={() => setActiveTab('rates')}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${
+              className={`px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition-all flex items-center gap-2 ${
                 activeTab === 'rates'
                   ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20'
                   : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
@@ -1103,7 +1103,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
             </button>
             <button
               onClick={() => setActiveTab('guide')}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${
+              className={`px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition-all flex items-center gap-2 ${
                 activeTab === 'guide'
                   ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20'
                   : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
@@ -1464,6 +1464,8 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                           type="text"
                           value={clientSearchKeyword}
                           onChange={(e) => setClientSearchKeyword(e.target.value)}
+                          autoComplete="off"
+                          inputMode="search"
                           placeholder="搜索姓名、身份证、案号..."
                           className="w-full pl-8 pr-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 font-sans"
                         />
@@ -1475,20 +1477,20 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                       <table className="w-full text-left text-xs text-slate-300">
                         <thead className="bg-slate-900/95 text-slate-400 border-b border-slate-800 text-[11px] sticky top-0 z-10 backdrop-blur-sm">
                           <tr>
-                            <th className="px-3.5 py-2.5 text-center">状态</th>
-                            <th className="px-3.5 py-2.5">序号</th>
-                            <th className="px-3.5 py-2.5">对应子案号</th>
-                            <th className="px-3.5 py-2.5">被告姓名</th>
-                            <th className="px-3.5 py-2.5">身份证号码</th>
-                            <th className="px-3.5 py-2.5">身份证地址</th>
-                            <th className="px-3.5 py-2.5 text-right">尚欠本金 (元)</th>
-                            <th className="px-3.5 py-2.5 text-right">暂计利息</th>
-                            <th className="px-3.5 py-2.5 text-right">暂计罚息</th>
-                            <th className="px-3.5 py-2.5 text-right">暂计复利</th>
-                            <th className="px-3.5 py-2.5 text-center text-amber-300 font-bold">专属年利率 / 罚息规则</th>
-                            <th className="px-3.5 py-2.5">截息日期</th>
-                            <th className="px-3.5 py-2.5 text-right">受理费 / 保全费</th>
-                            <th className="px-3.5 py-2.5 text-center">靶向操作</th>
+                            <th className="hidden md:table-cell px-3.5 py-2.5 text-center">状态</th>
+                            <th className="hidden sm:table-cell px-3.5 py-2.5">序号</th>
+                            <th className="hidden lg:table-cell px-3.5 py-2.5">对应子案号</th>
+                            <th className="px-2 sm:px-3.5 py-2.5">被告姓名</th>
+                            <th className="hidden md:table-cell px-3.5 py-2.5">身份证号码</th>
+                            <th className="hidden lg:table-cell px-3.5 py-2.5">身份证地址</th>
+                            <th className="px-2 sm:px-3.5 py-2.5 text-right">尚欠本金<span className="hidden sm:inline"> (元)</span></th>
+                            <th className="hidden md:table-cell px-3.5 py-2.5 text-right">暂计利息</th>
+                            <th className="hidden md:table-cell px-3.5 py-2.5 text-right">暂计罚息</th>
+                            <th className="hidden lg:table-cell px-3.5 py-2.5 text-right">暂计复利</th>
+                            <th className="hidden sm:table-cell px-2 sm:px-3.5 py-2.5 text-center text-amber-300 font-bold">专属年利率<span className="hidden lg:inline"> / 罚息规则</span></th>
+                            <th className="hidden md:table-cell px-3.5 py-2.5">截息日期</th>
+                            <th className="hidden lg:table-cell px-3.5 py-2.5 text-right">受理费 / 保全费</th>
+                            <th className="px-2 sm:px-3.5 py-2.5 text-center">靶向操作</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-800/60">
@@ -1504,7 +1506,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                                     : 'hover:bg-slate-900/70 text-slate-300'
                                 }`}
                               >
-                                <td className="px-3.5 py-2.5 text-center">
+                                <td className="hidden md:table-cell px-3.5 py-2.5 text-center">
                                   {isSelected ? (
                                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-600 text-white shadow-sm shadow-blue-500/30">
                                       <UserCheck className="w-3 h-3" /> 清算中
@@ -1513,11 +1515,11 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                                     <span className="w-2 h-2 rounded-full bg-slate-700 inline-block"></span>
                                   )}
                                 </td>
-                                <td className="px-3.5 py-2.5 font-mono text-slate-400">{client.id}</td>
-                                <td className="px-3.5 py-2.5 font-mono text-xs text-blue-300 whitespace-nowrap">
+                                <td className="hidden sm:table-cell px-3.5 py-2.5 font-mono text-slate-400">{client.id}</td>
+                                <td className="hidden lg:table-cell px-3.5 py-2.5 font-mono text-xs text-blue-300 whitespace-nowrap">
                                   {client.caseNo || '-'}
                                 </td>
-                                <td className="px-3.5 py-2.5 font-bold text-white whitespace-nowrap">
+                                <td className="px-2 sm:px-3.5 py-2.5 font-bold text-white whitespace-normal break-words md:whitespace-nowrap">
                                   {client.defendant}
                                   {client.gender && <span className="ml-1 text-[11px] font-normal text-slate-400">({client.gender})</span>}
                                   {(client.loans?.length || 0) >= 2 && (
@@ -1529,25 +1531,25 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                                     </span>
                                   )}
                                 </td>
-                                <td className="px-3.5 py-2.5 font-mono text-xs text-slate-300 whitespace-nowrap">
+                                <td className="hidden md:table-cell px-3.5 py-2.5 font-mono text-xs text-slate-300 whitespace-nowrap">
                                   {client.idCard || '-'}
                                 </td>
-                                <td className="px-3.5 py-2.5 text-slate-400 text-xs max-w-[150px] truncate" title={client.idAddress}>
+                                <td className="hidden lg:table-cell px-3.5 py-2.5 text-slate-400 text-xs max-w-[150px] truncate" title={client.idAddress}>
                                   {client.idAddress || '-'}
                                 </td>
-                                <td className="px-3.5 py-2.5 text-right font-mono font-bold text-emerald-400 whitespace-nowrap">
+                                <td className="px-2 sm:px-3.5 py-2.5 text-right font-mono font-bold text-emerald-400 whitespace-nowrap">
                                   ￥{formatMoney(client.principal)}
                                 </td>
-                                <td className="px-3.5 py-2.5 text-right font-mono text-slate-300 whitespace-nowrap">
+                                <td className="hidden md:table-cell px-3.5 py-2.5 text-right font-mono text-slate-300 whitespace-nowrap">
                                   ￥{formatMoney(client.baseInterest)}
                                 </td>
-                                <td className="px-3.5 py-2.5 text-right font-mono text-amber-400 whitespace-nowrap">
+                                <td className="hidden md:table-cell px-3.5 py-2.5 text-right font-mono text-amber-400 whitespace-nowrap">
                                   ￥{formatMoney(client.basePenalty)}
                                 </td>
-                                <td className="px-3.5 py-2.5 text-right font-mono text-purple-400 whitespace-nowrap">
+                                <td className="hidden lg:table-cell px-3.5 py-2.5 text-right font-mono text-purple-400 whitespace-nowrap">
                                   ￥{formatMoney(client.baseCompound)}
                                 </td>
-                                <td className="px-3.5 py-2.5 text-center whitespace-nowrap">
+                                <td className="hidden sm:table-cell px-2 sm:px-3.5 py-2.5 text-center whitespace-nowrap">
                                   <div className="inline-flex flex-col items-center">
                                     <span className="font-mono text-xs font-bold text-amber-300">
                                       {client.rateMode === 'FIXED' 
@@ -1559,26 +1561,27 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                                     </span>
                                   </div>
                                 </td>
-                                <td className="px-3.5 py-2.5 font-mono text-xs text-slate-300 whitespace-nowrap">
+                                <td className="hidden md:table-cell px-3.5 py-2.5 font-mono text-xs text-slate-300 whitespace-nowrap">
                                   {client.cutoffDate || '-'}
                                 </td>
-                                <td className="px-3.5 py-2.5 text-right font-mono text-xs text-slate-400 whitespace-nowrap">
+                                <td className="hidden lg:table-cell px-3.5 py-2.5 text-right font-mono text-xs text-slate-400 whitespace-nowrap">
                                   {client.litigationFee ? `￥${formatMoney(client.litigationFee)}` : '-'}{client.preservationFee ? ` / ￥${formatMoney(client.preservationFee)}` : ''}
                                 </td>
-                                <td className="px-3.5 py-2.5 text-center whitespace-nowrap">
+                                <td className="px-2 sm:px-3.5 py-2.5 text-center whitespace-nowrap">
                                   <button
                                     type="button"
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       handleSelectClient(client);
                                     }}
-                                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition ${
+                                    className={`px-2 sm:px-3 py-1 rounded-lg text-xs font-semibold transition ${
                                       isSelected
                                         ? 'bg-blue-600 text-white shadow'
                                         : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'
                                     }`}
                                   >
-                                    {isSelected ? '✓ 正在清算' : '🎯 选定清算'}
+                                    <span className="sm:hidden">{isSelected ? '正在' : '选定'}</span>
+                                    <span className="hidden sm:inline">{isSelected ? '✓ 正在清算' : '🎯 选定清算'}</span>
                                   </button>
                                 </td>
                               </tr>
@@ -1684,15 +1687,15 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                         <thead className="bg-slate-900/95 text-slate-400 border-b border-slate-800 text-[11px] sticky top-0 z-10 backdrop-blur-sm">
                           <tr>
                             <th className="px-3.5 py-2.5 text-center w-12">参与算息</th>
-                            <th className="px-3.5 py-2.5">序号</th>
-                            <th className="px-3.5 py-2.5">交易流水号</th>
+                            <th className="px-3.5 py-2.5 hidden sm:table-cell">序号</th>
+                            <th className="px-3.5 py-2.5 hidden md:table-cell">交易流水号</th>
                             <th className="px-3.5 py-2.5">扣款日期</th>
-                            <th className="px-3.5 py-2.5 text-right text-emerald-400">归还本金 (元)</th>
-                            <th className="px-3.5 py-2.5 text-right">归还利息 (元)</th>
-                            <th className="px-3.5 py-2.5 text-right text-amber-400">归还罚息 (元)</th>
-                            <th className="px-3.5 py-2.5 text-right text-purple-400">归还复利 (元)</th>
+                            <th className="px-3.5 py-2.5 text-right text-emerald-400 hidden md:table-cell">归还本金 (元)</th>
+                            <th className="px-3.5 py-2.5 text-right hidden lg:table-cell">归还利息 (元)</th>
+                            <th className="px-3.5 py-2.5 text-right text-amber-400 hidden lg:table-cell">归还罚息 (元)</th>
+                            <th className="px-3.5 py-2.5 text-right text-purple-400 hidden lg:table-cell">归还复利 (元)</th>
                             <th className="px-3.5 py-2.5 text-right font-bold text-white">还款总额 (元)</th>
-                            <th className="px-3.5 py-2.5 text-center">状态说明 / 建议</th>
+                            <th className="px-3.5 py-2.5 text-center hidden md:table-cell">状态说明 / 建议</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-800/60 font-sans">
@@ -1720,30 +1723,30 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                                     className="w-3.5 h-3.5 rounded bg-slate-900 border-slate-700 text-emerald-600 focus:ring-0 cursor-pointer"
                                   />
                                 </td>
-                                <td className="px-3.5 py-2 text-slate-400 font-mono">{idx + 1}</td>
-                                <td className="px-3.5 py-2 font-mono font-medium text-slate-200">
+                                <td className="px-3.5 py-2 text-slate-400 font-mono hidden sm:table-cell">{idx + 1}</td>
+                                <td className="px-3.5 py-2 font-mono font-medium text-slate-200 hidden md:table-cell">
                                   {r.serialNo}
                                   {r.agreementNo && (
                                     <div className="text-[10px] font-normal text-blue-400/90 mt-0.5">协议 {r.agreementNo}</div>
                                   )}
                                 </td>
                                 <td className="px-3.5 py-2 font-mono text-slate-300">{r.date}</td>
-                                <td className="px-3.5 py-2 text-right font-mono font-semibold text-emerald-400">
+                                <td className="px-3.5 py-2 text-right font-mono font-semibold text-emerald-400 hidden md:table-cell">
                                   ￥{formatMoney(r.principal)}
                                 </td>
-                                <td className="px-3.5 py-2 text-right font-mono text-slate-300">
+                                <td className="px-3.5 py-2 text-right font-mono text-slate-300 hidden lg:table-cell">
                                   ￥{formatMoney(r.interest)}
                                 </td>
-                                <td className="px-3.5 py-2 text-right font-mono text-amber-400">
+                                <td className="px-3.5 py-2 text-right font-mono text-amber-400 hidden lg:table-cell">
                                   ￥{formatMoney(r.penalty)}
                                 </td>
-                                <td className="px-3.5 py-2 text-right font-mono text-purple-400">
+                                <td className="px-3.5 py-2 text-right font-mono text-purple-400 hidden lg:table-cell">
                                   ￥{formatMoney(r.compound)}
                                 </td>
                                 <td className="px-3.5 py-2 text-right font-mono font-bold text-white">
                                   ￥{formatMoney(r.totalAmount)}
                                 </td>
-                                <td className="px-3.5 py-2 text-center">
+                                <td className="px-3.5 py-2 text-center hidden md:table-cell">
                                   {unmatchedAgreement ? (
                                     <span
                                       className="px-2 py-0.5 rounded text-[10px] font-medium bg-rose-950/60 text-rose-300 border border-rose-800"
@@ -1798,6 +1801,8 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                           type="number"
                           step="0.01"
                           value={params.principal}
+                          inputMode="decimal"
+                          autoComplete="off"
                           onChange={(e) => handleParamChange('principal', parseFloat(e.target.value) || 0)}
                           className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono"
                         />
@@ -1812,6 +1817,8 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                           type="number"
                           step="0.01"
                           value={params.litigationFee || 0}
+                          inputMode="decimal"
+                          autoComplete="off"
                           onChange={(e) => handleParamChange('litigationFee', parseFloat(e.target.value) || 0)}
                           className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono"
                           placeholder="0.00"
@@ -1827,6 +1834,8 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                           type="number"
                           step="0.01"
                           value={params.preservationFee || 0}
+                          inputMode="decimal"
+                          autoComplete="off"
                           onChange={(e) => handleParamChange('preservationFee', parseFloat(e.target.value) || 0)}
                           className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono"
                           placeholder="0.00"
@@ -1839,6 +1848,8 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                           type="number"
                           step="0.01"
                           value={params.baseInterest}
+                          inputMode="decimal"
+                          autoComplete="off"
                           onChange={(e) => handleParamChange('baseInterest', parseFloat(e.target.value) || 0)}
                           className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono"
                         />
@@ -1850,6 +1861,8 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                           type="number"
                           step="0.01"
                           value={params.basePenalty}
+                          inputMode="decimal"
+                          autoComplete="off"
                           onChange={(e) => handleParamChange('basePenalty', parseFloat(e.target.value) || 0)}
                           className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono"
                         />
@@ -1905,6 +1918,8 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                             <input
                               type="number"
                               value={params.lprBp}
+                              inputMode="numeric"
+                              autoComplete="off"
                               onChange={(e) => handleParamChange('lprBp', parseFloat(e.target.value) || 0)}
                               className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono"
                             />
@@ -1922,6 +1937,8 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                             type="number"
                             step="0.01"
                             value={params.fixedRate || 0}
+                            inputMode="decimal"
+                            autoComplete="off"
                             onChange={(e) => handleParamChange('fixedRate', parseFloat(e.target.value) || 0)}
                             className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono"
                           />
@@ -1934,6 +1951,8 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                           type="number"
                           step="0.05"
                           value={params.penaltyMultiple}
+                          inputMode="decimal"
+                          autoComplete="off"
                           onChange={(e) => handleParamChange('penaltyMultiple', parseFloat(e.target.value) || 1.5)}
                           className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono"
                         />
@@ -2151,30 +2170,30 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                     <table className="min-w-full divide-y divide-slate-800 text-xs text-left">
                       <thead className="bg-slate-950/80 text-slate-300 font-semibold uppercase tracking-wider">
                         <tr>
-                          <th className="px-3 py-3 text-center w-10">序号</th>
+                          <th className="px-3 py-3 text-center w-10 hidden sm:table-cell">序号</th>
                           <th className="px-3 py-3">分段区间</th>
-                          <th className="px-2.5 py-3 text-right">天数</th>
-                          <th className="px-2.5 py-3 text-right">基准/LPR</th>
-                          <th className="px-2.5 py-3 text-right">罚息年利率</th>
-                          <th className="px-3 py-3 text-right">计息本金</th>
-                          <th className="px-3 py-3 text-right">迟延金基数(法释8号)</th>
+                          <th className="px-2.5 py-3 text-right hidden sm:table-cell">天数</th>
+                          <th className="px-2.5 py-3 text-right hidden lg:table-cell">基准/LPR</th>
+                          <th className="px-2.5 py-3 text-right hidden lg:table-cell">罚息年利率</th>
+                          <th className="px-3 py-3 text-right hidden md:table-cell">计息本金</th>
+                          <th className="px-3 py-3 text-right hidden lg:table-cell">迟延金基数(法释8号)</th>
                           <th className="px-3 py-3 text-right">利息/罚息</th>
-                          <th className="px-2.5 py-3 text-right">复利</th>
-                          <th className="px-3 py-3 text-right">迟延履行金</th>
-                          <th className="px-3 py-3 text-center">事件说明 / 还款抵充</th>
+                          <th className="px-2.5 py-3 text-right hidden lg:table-cell">复利</th>
+                          <th className="px-3 py-3 text-right hidden md:table-cell">迟延履行金</th>
+                          <th className="px-3 py-3 text-center hidden lg:table-cell">事件说明 / 还款抵充</th>
                           <th className="px-3 py-3 text-right font-bold text-white">区间小计(元)</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-800/60 bg-slate-900/40">
                         {result.intervals.map((row, idx) => (
                           <tr key={idx} className="hover:bg-blue-950/20 transition-colors">
-                            <td className="px-3 py-2 text-center text-slate-500 font-mono">{idx + 1}</td>
-                            <td className="px-3 py-2 font-medium text-slate-200 whitespace-nowrap">{row.start} 至 {row.end}</td>
-                            <td className="px-2.5 py-2 text-right font-bold text-slate-300">{row.days}</td>
-                            <td className="px-2.5 py-2 text-right text-blue-400 font-mono font-medium">{row.baseRate.toFixed(2)}%</td>
-                            <td className="px-2.5 py-2 text-right text-amber-400 font-mono font-bold">{row.penaltyRate.toFixed(4)}%</td>
-                            <td className="px-3 py-2 text-right text-slate-300 font-mono">￥{formatMoney(row.principal)}</td>
-                            <td className="px-3 py-2 text-right font-mono">
+                            <td className="px-3 py-2 text-center text-slate-500 font-mono hidden sm:table-cell">{idx + 1}</td>
+                            <td className="px-3 py-2 font-medium text-slate-200 whitespace-normal sm:whitespace-nowrap">{row.start} 至 {row.end}</td>
+                            <td className="px-2.5 py-2 text-right font-bold text-slate-300 hidden sm:table-cell">{row.days}</td>
+                            <td className="px-2.5 py-2 text-right text-blue-400 font-mono font-medium hidden lg:table-cell">{row.baseRate.toFixed(2)}%</td>
+                            <td className="px-2.5 py-2 text-right text-amber-400 font-mono font-bold hidden lg:table-cell">{row.penaltyRate.toFixed(4)}%</td>
+                            <td className="px-3 py-2 text-right text-slate-300 font-mono hidden md:table-cell">￥{formatMoney(row.principal)}</td>
+                            <td className="px-3 py-2 text-right font-mono hidden lg:table-cell">
                               {row.isDelayTerminated ? (
                                 <span className="text-amber-400/90 text-[11px] inline-flex items-center gap-0.5" title="依据法释〔2014〕8号第一条，基数已清零熔断">
                                   <AlertCircle className="w-2.5 h-2.5" /> 熔断(￥0.00)
@@ -2184,15 +2203,15 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                               )}
                             </td>
                             <td className="px-3 py-2 text-right text-slate-200 font-mono">￥{formatMoney(row.interest)}</td>
-                            <td className="px-2.5 py-2 text-right text-slate-200 font-mono">￥{formatMoney(row.compound)}</td>
-                            <td className="px-3 py-2 text-right text-slate-200 font-mono">
+                            <td className="px-2.5 py-2 text-right text-slate-200 font-mono hidden lg:table-cell">￥{formatMoney(row.compound)}</td>
+                            <td className="px-3 py-2 text-right text-slate-200 font-mono hidden md:table-cell">
                               {row.isDelayTerminated && row.delay === 0 ? (
                                 <span className="text-slate-500">￥0.00</span>
                               ) : (
                                 <span className="text-indigo-300 font-medium">￥{formatMoney(row.delay)}</span>
                               )}
                             </td>
-                            <td className="px-3 py-2 text-center whitespace-nowrap">
+                            <td className="px-3 py-2 text-center whitespace-nowrap hidden lg:table-cell">
                               {row.repaidTotal ? (
                                 <div className="inline-flex flex-col items-center gap-0.5">
                                   <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-950 text-emerald-300 border border-emerald-700/60 inline-flex items-center gap-1">
@@ -2388,29 +2407,29 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                         <table className="min-w-full divide-y divide-slate-800 text-xs text-left">
                           <thead className="bg-slate-950 text-slate-300">
                             <tr>
-                              <th className="px-3 py-2 text-center w-10">序号</th>
+                              <th className="px-3 py-2 text-center w-10 hidden sm:table-cell">序号</th>
                               <th className="px-3 py-2">还款日期</th>
-                              <th className="px-3 py-2">交易流水号</th>
+                              <th className="px-3 py-2 hidden md:table-cell">交易流水号</th>
                               <th className="px-3 py-2 text-right">还款金额</th>
-                              <th className="px-3 py-2 text-right text-blue-300">抵充费用</th>
-                              <th className="px-3 py-2 text-right text-amber-300">抵充欠息</th>
+                              <th className="px-3 py-2 text-right text-blue-300 hidden md:table-cell">抵充费用</th>
+                              <th className="px-3 py-2 text-right text-amber-300 hidden md:table-cell">抵充欠息</th>
                               <th className="px-3 py-2 text-right text-emerald-300">抵充本金</th>
-                              <th className="px-3 py-2 text-right text-indigo-300">抵充迟延金</th>
-                              <th className="px-3 py-2 text-right text-slate-400">溢缴款</th>
+                              <th className="px-3 py-2 text-right text-indigo-300 hidden lg:table-cell">抵充迟延金</th>
+                              <th className="px-2 sm:px-3 py-2 text-right text-slate-400 hidden md:table-cell">溢缴款</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-800/60 bg-slate-900/30">
                             {result.settlement.allocations.map((item, idx) => (
                               <tr key={idx} className="hover:bg-slate-800/40">
-                                <td className="px-3 py-1.5 text-center text-slate-500 font-mono">{idx + 1}</td>
-                                <td className="px-3 py-1.5 font-medium text-slate-200">{item.date}</td>
-                                <td className="px-3 py-1.5 font-mono text-slate-400">{item.serialNo || '-'}</td>
-                                <td className="px-3 py-1.5 text-right font-mono font-bold text-white">￥{formatMoney(item.amount)}</td>
-                                <td className="px-3 py-1.5 text-right font-mono text-blue-300">{item.allocatedFee > 0 ? `￥${formatMoney(item.allocatedFee)}` : '-'}</td>
-                                <td className="px-3 py-1.5 text-right font-mono text-amber-300">{item.allocatedInterest > 0 ? `￥${formatMoney(item.allocatedInterest)}` : '-'}</td>
-                                <td className="px-3 py-1.5 text-right font-mono text-emerald-300">{item.allocatedPrincipal > 0 ? `￥${formatMoney(item.allocatedPrincipal)}` : '-'}</td>
-                                <td className="px-3 py-1.5 text-right font-mono text-indigo-300">{item.allocatedDelay > 0 ? `￥${formatMoney(item.allocatedDelay)}` : '-'}</td>
-                                <td className="px-3 py-1.5 text-right font-mono text-slate-400">{item.surplusAmount > 0 ? `￥${formatMoney(item.surplusAmount)}` : '-'}</td>
+                                <td className="px-3 py-1.5 text-center text-slate-500 font-mono hidden sm:table-cell">{idx + 1}</td>
+                                <td className="px-2 sm:px-3 py-1.5 font-medium text-slate-200">{item.date}</td>
+                                <td className="px-3 py-1.5 font-mono text-slate-400 hidden md:table-cell">{item.serialNo || '-'}</td>
+                                <td className="px-2 sm:px-3 py-1.5 text-right font-mono font-bold text-white">￥{formatMoney(item.amount)}</td>
+                                <td className="px-3 py-1.5 text-right font-mono text-blue-300 hidden md:table-cell">{item.allocatedFee > 0 ? `￥${formatMoney(item.allocatedFee)}` : '-'}</td>
+                                <td className="px-3 py-1.5 text-right font-mono text-amber-300 hidden md:table-cell">{item.allocatedInterest > 0 ? `￥${formatMoney(item.allocatedInterest)}` : '-'}</td>
+                                <td className="px-2 sm:px-3 py-1.5 text-right font-mono text-emerald-300">{item.allocatedPrincipal > 0 ? `￥${formatMoney(item.allocatedPrincipal)}` : '-'}</td>
+                                <td className="px-3 py-1.5 text-right font-mono text-indigo-300 hidden lg:table-cell">{item.allocatedDelay > 0 ? `￥${formatMoney(item.allocatedDelay)}` : '-'}</td>
+                                <td className="px-2 sm:px-3 py-1.5 text-right font-mono text-slate-400 hidden md:table-cell">{item.surplusAmount > 0 ? `￥${formatMoney(item.surplusAmount)}` : '-'}</td>
                               </tr>
                             ))}
                           </tbody>
@@ -2539,8 +2558,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
 
       {/* 模型 API 原始输出悬浮窗（实时流日志：请求事件 / 思考过程 / JSON 正文 / 用量 / 错误） */}
       {showApiPanel && (
-        <div className="fixed bottom-6 right-6 z-50 flex flex-col rounded-2xl bg-slate-950/95 border border-slate-700 shadow-2xl backdrop-blur-md overflow-hidden"
-             style={{ width: 'min(720px, calc(100vw - 3rem))', height: 'min(560px, 72vh)' }}>
+        <div className="fixed bottom-2 right-2 sm:bottom-6 sm:right-6 z-40 flex flex-col rounded-2xl bg-slate-950/95 border border-slate-700 shadow-2xl backdrop-blur-md overflow-hidden w-[calc(100vw-1rem)] sm:w-[min(720px,calc(100vw-3rem))] h-[min(480px,calc(100dvh-1rem))] sm:h-[min(560px,calc(100dvh-1rem))]">
           {/* 标题栏 */}
           <div className="flex items-center justify-between gap-3 px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 shrink-0">
             <div className="flex items-center gap-2 min-w-0">

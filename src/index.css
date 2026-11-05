@@ -8,3 +8,35 @@ body {
   background-color: #f1f5f9;
   color: #1f2937;
 }
+
+/* 刘海屏/底部手势条安全区（需配合 viewport-fit=cover） */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (max-width: 640px) {
+  /* 触控目标最小 44×44，避免误触 */
+  input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+  select,
+  button:not([role="switch"]) {
+    min-height: 44px;
+  }
+
+  button:not([role="switch"]) {
+    min-width: 44px;
+  }
+
+  /* 移动端输入字号 ≥16px，避免 iOS 聚焦时自动放大页面 */
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* 10px/11px 辅助文字在移动端统一提升到可读的 12px */
+  .text-\[9px\],
+  .text-\[10px\],
+  .text-\[11px\] {
+    font-size: 12px !important;
+  }
+}

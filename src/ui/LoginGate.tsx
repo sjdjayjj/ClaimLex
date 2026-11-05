@@ -31,17 +31,17 @@ export const LoginGate: React.FC<LoginGateProps> = ({ onLogin }) => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-slate-950 relative overflow-hidden">
+    <div className="min-h-[100dvh] flex items-start sm:items-center justify-center p-4 py-8 sm:py-4 bg-slate-950 relative overflow-x-hidden">
       {/* 背景光斑 */}
       <div className="absolute -top-32 -right-32 w-[28rem] h-[28rem] bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -bottom-32 -left-32 w-[28rem] h-[28rem] bg-indigo-600/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="relative z-10 w-full max-w-md">
-        <div className="text-center mb-8">
+        <div className="text-center mb-6 sm:mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-blue-500/10 border border-blue-500/20 mb-4">
             <Scale className="w-9 h-9 text-blue-400" />
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-white">
+          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
             金融借贷纠纷智能裁判与债权清算助理
           </h1>
           <p className="mt-2 text-sm text-slate-400 flex items-center justify-center gap-1.5">
