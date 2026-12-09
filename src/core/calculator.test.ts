@@ -166,6 +166,108 @@ describe('陈凤英 30552 号案 · 判决附表二口径回归', () => {
   });
 });
 
+describe('张伟平 37422 号案 · 附表三判决口径回归', () => {
+  it('附表三取数 + 9.135% + 复利归零 + 实际天数/360 + 诉讼费含保全费，结欠净额应为 3998.03', () => {
+    const repayment = (
+      id: string,
+      date: string,
+      principal: number,
+      penalty: number,
+      compound: number,
+      totalAmount: number
+    ): RepaymentRecord => ({
+      id,
+      serialNo: id,
+      date,
+      principal,
+      interest: 0,
+      penalty,
+      compound,
+      totalAmount,
+      selected: true,
+      agreementNo: '811032162866001',
+    });
+
+    const result = new InterestCalculator().calculate({
+      // 附表三罚息、复利暂计日 2021-09-23，新发生息费自次日起算
+      baseDate: '2021-09-23',
+      endDate: '2026-12-08',
+      principal: 40223.09,
+      // 附表三：尚欠利息 0.00、尚欠罚息 2959.93、尚欠复利 0.00
+      baseInterest: 0,
+      basePenalty: 2959.93,
+      rateMode: 'FIXED',
+      fixedRate: 6.09,
+      lprTerm: '1Y',
+      lprBp: 0,
+      lprFloatRatio: 0,
+      penaltyMultiple: 1.5,
+      // 附表三：罚息、复利年利率 9.135%
+      penaltyRate: 9.135,
+      // 判决核定尚欠复利 0.00，复利以尚欠利息为基数，尚欠利息为 0，故不计复利
+      compoundMode: 'NONE',
+      delayInterestEnabled: true,
+      // 生效日 2022-02-08 + 十日届满 2022-02-18，迟延金自届满次日起算
+      executionDueDate: '2022-02-19',
+      dayCountConvention: 'ACT_360',
+      deductionStrategy: 'LEGAL_EXPENSE_FIRST',
+      // 附表三“诉讼费（含保全费）被告负担”977.44，不得再单列保全费 490.98
+      litigationFee: 977.44,
+      litigationFeeInPool: true,
+      preservationFee: 0,
+      repayments: [
+        // 回单 C1200123500014：40000 冲本 + 11624 冲罚息
+        repayment('C1200123500014', '2024-08-21', 40000, 11624, 0, 51624),
+        // 回单 AE410238029836：200 冲罚息
+        repayment('AE410238029836', '2026-12-01', 0, 200, 0, 200),
+        // 回单 AE610251290526：200 冲本
+        repayment('AE610251290526', '2026-12-01', 200, 0, 0, 200),
+        // 回单 AT530253930773：23.09 冲本 + 1878.99 冲罚息 + 3589.03 回单列复利
+        repayment('AT530253930773', '2026-12-01', 23.09, 1878.99, 3589.03, 5491.11),
+      ],
+    });
+
+    // 2021-09-24 → 2026-12-08 实际天数
+    expect(result.totalDays).toBe(1901);
+    // 1062 天 @40223.09 + 832 天 @223.09
+    expect(result.newPenalty).toBe(10886.52);
+    expect(result.newCompound).toBe(0);
+    // 914 天 @40223.09 + 832 天 @223.09
+    expect(result.delayInterest).toBe(6466.16);
+    expect(result.totalDebt).toBe(61513.14);
+    expect(result.totalRepaid).toBe(57515.11);
+    // 判决口径结欠净额（与律师表差额 977.44 系律师表漏加诉讼费）
+    expect(result.netDebt).toBe(3998.03);
+
+    expect(result.litigationFee).toBe(977.44);
+    expect(result.preservationFee).toBe(0);
+    expect(result.settlement.remainingPrincipal).toBe(0);
+    expect(result.settlement.remainingFee).toBe(0);
+    expect(result.settlement.remainingInterest).toBe(0);
+    expect(result.settlement.remainingDelay).toBe(3998.03);
+
+    // 罚息按实际天数计算：2021-09-24→2022-02-19 共 148 天 + 2022-02-19→2024-08-21 共 914 天 + 2024-08-21→2026-12-01 共 832 天
+    const penaltyIntervals = result.intervals.filter(iv => iv.principal > 0);
+    expect(penaltyIntervals.map(iv => iv.days)).toEqual([148, 914, 832]);
+    expect(penaltyIntervals.reduce((sum, iv) => sum + iv.days, 0)).toBe(1894);
+    // 迟延金自 2022-02-19 起算，不得按届满当日 2022-02-18 多计 1 天
+    const delayIntervals = result.intervals.filter(iv => (iv.delayDays || 0) > 0);
+    expect(delayIntervals.map(iv => iv.delayDays)).toEqual([914, 832]);
+    // 回单原始分类优先：2024-08-21 40000 冲本 + 11624 冲罚息；AE6102 的 200 为冲本而非冲息
+    const allocA = result.settlement.allocations.find(a => a.serialNo === 'C1200123500014')!;
+    expect(allocA.allocatedPrincipal).toBe(40000);
+    expect(allocA.allocatedPenalty).toBe(11624);
+    expect(allocA.allocatedCompound).toBe(0);
+    const allocAE6102 = result.settlement.allocations.find(a => a.serialNo === 'AE610251290526')!;
+    expect(allocAE6102.allocatedPrincipal).toBe(200);
+    expect(allocAE6102.allocatedInterest).toBe(0);
+    const allocAE4102 = result.settlement.allocations.find(a => a.serialNo === 'AE410238029836')!;
+    expect(allocAE4102.allocatedPenalty).toBe(200);
+    // 附表三罚息、复利年利率 9.135%，不得用 6.09%×1.5 反推为 9.1368%
+    result.intervals.forEach(iv => expect(iv.penaltyRate).toBe(9.135));
+  });
+});
+
 describe('LPR 模式下分协议 annualRate', () => {
   it('协议自载年利率视为该协议固定执行利率，不再被全局 LPR 模式忽略', () => {
     const { perAgreement, merged } = calculatePerAgreement(

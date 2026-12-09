@@ -571,7 +571,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
         lprBp: 0,
         lprFloatRatio: 0,
         penaltyMultiple: 1.5,
-        compoundMode: 'INT_AND_PENALTY',
+        compoundMode: 'INT_ONLY',
         delayInterestEnabled: true,
         deductionStrategy: 'LEGAL_EXPENSE_FIRST',
         litigationFee: 0,
@@ -803,7 +803,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
       compoundMode: 'NONE',
       delayInterestEnabled: true,
       deductionStrategy: 'LEGAL_EXPENSE_FIRST',
-      dayCountConvention: firstClient.dayCountConvention || '30_360',
+      dayCountConvention: firstClient.dayCountConvention || 'ACT_360',
       executionDueDate: firstClient.executionDueDate || '2024-03-28',
       litigationFee: firstClient.litigationFee || 0,
       litigationFeeInPool: firstClient.litigationFeeInPool !== false,
@@ -865,7 +865,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
       lprTerm: client.lprTerm || currentParams.lprTerm,
       lprBp: client.lprBp !== undefined ? client.lprBp : currentParams.lprBp,
       executionDueDate: client.executionDueDate || currentParams.executionDueDate,
-      dayCountConvention: client.dayCountConvention || currentParams.dayCountConvention || '30_360',
+      dayCountConvention: client.dayCountConvention || currentParams.dayCountConvention || 'ACT_360',
     };
 
     // 更新文书显示的原被告与案号
@@ -975,7 +975,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
           lprTerm: firstC.lprTerm || effectiveParams.lprTerm,
           lprBp: firstC.lprBp !== undefined ? firstC.lprBp : effectiveParams.lprBp,
           executionDueDate: firstC.executionDueDate || effectiveParams.executionDueDate,
-          dayCountConvention: firstC.dayCountConvention || effectiveParams.dayCountConvention || '30_360',
+          dayCountConvention: firstC.dayCountConvention || effectiveParams.dayCountConvention || 'ACT_360',
         };
       } else {
         setSelectedClientId(null);
@@ -1995,7 +1995,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                           <span className="text-[10px] text-blue-400 font-normal">司法精算标准</span>
                         </label>
                         <select
-                          value={params.dayCountConvention || '30_360'}
+                          value={params.dayCountConvention || 'ACT_360'}
                           onChange={(e) => handleParamChange('dayCountConvention', e.target.value as any)}
                           className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-amber-300 font-medium focus:border-blue-500"
                         >

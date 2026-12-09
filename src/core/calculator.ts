@@ -101,7 +101,8 @@ export class InterestCalculator {
       delayInterestEnabled,
       delayBaseMode = 'PRINCIPAL_ONLY',
       executionDueDate,
-      dayCountConvention = '30_360',
+      // 判决主文通常按“罚息、复利年利率 ÷ 360 × 实际天数”计至实际清偿日，默认采用实际天数/360
+      dayCountConvention = 'ACT_360',
       deductionStrategy = 'LEGAL_EXPENSE_FIRST',
       litigationFee = 0,
       preservationFee = 0,
@@ -183,15 +184,16 @@ export class InterestCalculator {
       let c = roundToFen(Math.min(Math.max(0, compound), accruedCompoundOnly));
       accruedCompoundOnly = roundToFen(accruedCompoundOnly - c);
       const compoundRest = roundToFen(Math.max(0, compound) - c);
+      let pExtra = 0;
       if (compoundRest > 0) {
-        const c2 = roundToFen(Math.min(compoundRest, accruedPenaltyBase));
-        accruedPenaltyBase = roundToFen(accruedPenaltyBase - c2);
-        c = roundToFen(c + c2);
+        // 回单列“复利”但判决核定复利为 0 时，超出部分实际冲减罚息池，分项应记为罚息而非复利
+        pExtra = roundToFen(Math.min(compoundRest, accruedPenaltyBase));
+        accruedPenaltyBase = roundToFen(accruedPenaltyBase - pExtra);
       }
 
-      const total = roundToFen(g + p + c);
+      const total = roundToFen(g + p + pExtra + c);
       accumulatedInterest = roundToFen(Math.max(0, accumulatedInterest - total));
-      return { interest: g, penalty: p, compound: c, total };
+      return { interest: g, penalty: roundToFen(p + pExtra), compound: c, total };
     };
 
     /**
@@ -481,8 +483,8 @@ export class InterestCalculator {
           } else {
             // 基数归零熔断机制：属于加倍迟延金计息基数的部分清零时，立即停止计提，增量置为 0
             periodDelay = 0;
-            if (!eventDesc.includes('基数熔断')) {
-              eventDesc += ' [迟延金基数归零熔断]';
+            if (!eventDesc.includes('迟延金停止计提')) {
+              eventDesc += ' [本金及固定费用已清偿，迟延金停止计提]';
             }
           }
         }
@@ -797,7 +799,7 @@ export function mergeAgreementCalcResults(
     litigationFee: cleanLitigationFee,
     litigationFeeInPool,
     preservationFee: cleanPreservationFee,
-    dayCountConvention: baseParams.dayCountConvention || '30_360',
+    dayCountConvention: baseParams.dayCountConvention || 'ACT_360',
     delayTerminated: settlement.delayTerminated,
     deductionStrategy: baseParams.deductionStrategy || 'LEGAL_EXPENSE_FIRST',
     perAgreement: summaries,

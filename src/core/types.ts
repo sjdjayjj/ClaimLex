@@ -101,7 +101,7 @@ export interface CalculationParams {
   delayBaseMode?: DelayBaseMode;
   /** 履行期届满日（YYYY-MM-DD，生效法律文书履行期届满之日起算加倍迟延履行金，依据送达回证手工填入） */
   executionDueDate?: string;
-  /** 计息天数基准规则（默认 '30_360' 对齐银行借据与司法精算表，可选 'ACT_360'、'ACT_365'） */
+  /** 计息天数基准规则（默认 'ACT_360' 对齐判决年利率计至实际清偿日；'30_360' 适用于判决明确按每月30天折算的情形） */
   dayCountConvention?: DayCountConvention;
   /** 还款抵扣策略（清偿顺序，默认 LEGAL_EXPENSE_FIRST 法定清偿顺序） */
   deductionStrategy?: DeductionStrategy;

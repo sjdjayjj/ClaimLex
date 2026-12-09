@@ -451,7 +451,9 @@ function normalizeExtractedParams(rawJson: any): { params: CalculationParams; ex
   const rawExecutionDueDate = asValidDate(rawJson.executionDueDate, '');
   const rawDayCount = ['30_360', 'ACT_360', 'ACT_365'].includes(rawJson.dayCountConvention)
     ? rawJson.dayCountConvention
-    : '30_360';
+    : 'ACT_360';
+  // 附表三“诉讼费（含保全费）被告负担”已包含保全费，避免与单列保全费重复计入
+  const feeIncludesPreservation = rawJson.litigationFeeIncludesPreservation === true;
 
   // 核心参数校验与回退（所有金额统一精确到分位）
   const params: CalculationParams = {
@@ -468,12 +470,12 @@ function normalizeExtractedParams(rawJson: any): { params: CalculationParams; ex
     fixedRate: asFiniteNumber(rawJson.fixedRate),
     penaltyMultiple: asFiniteNumber(rawJson.penaltyMultiple) || 1.5,
     penaltyRate: asFiniteNumber(rawJson.penaltyRate),
-    compoundMode: ['INT_ONLY', 'INT_AND_PENALTY', 'NONE'].includes(rawJson.compoundMode) ? rawJson.compoundMode : 'INT_AND_PENALTY',
+    compoundMode: ['INT_ONLY', 'INT_AND_PENALTY', 'NONE'].includes(rawJson.compoundMode) ? rawJson.compoundMode : 'INT_ONLY',
     dayCountConvention: rawDayCount,
     delayInterestEnabled: rawJson.delayInterestEnabled !== false,
     executionDueDate: rawExecutionDueDate ? normalizeDate(rawExecutionDueDate) : undefined,
     litigationFee: roundToFen(asFiniteNumber(rawJson.litigationFee) || 0),
-    preservationFee: roundToFen(asFiniteNumber(rawJson.preservationFee) || 0),
+    preservationFee: feeIncludesPreservation ? 0 : roundToFen(asFiniteNumber(rawJson.preservationFee) || 0),
     litigationFeeInPool: typeof rawJson.litigationFeeInPool === 'boolean' ? rawJson.litigationFeeInPool : true,
     deductionStrategy: ['LEGAL_EXPENSE_FIRST', 'COMMERCIAL_PRINCIPAL_FIRST'].includes(rawJson.deductionStrategy)
       ? rawJson.deductionStrategy
@@ -506,7 +508,8 @@ function normalizeExtractedParams(rawJson: any): { params: CalculationParams; ex
       cutoffDate: asValidDate(c.cutoffDate, fallbackCutoff),
       litigationFee: roundToFen(asFiniteNumber(c.litigationFee) || 0),
       litigationFeeInPool: typeof c.litigationFeeInPool === 'boolean' ? c.litigationFeeInPool : undefined,
-      preservationFee: roundToFen(asFiniteNumber(c.preservationFee) || 0),
+      // 附表三“诉讼费（含保全费）”已含保全费时不再重复计列
+      preservationFee: c.litigationFeeIncludesPreservation === true ? 0 : roundToFen(asFiniteNumber(c.preservationFee) || 0),
       annualRate: annualRate ?? fixedRate,
       fixedRate: fixedRate ?? annualRate,
       penaltyRate: asFiniteNumber(c.penaltyRate),
