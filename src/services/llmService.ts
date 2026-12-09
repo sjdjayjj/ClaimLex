@@ -448,21 +448,36 @@ function asValidDate(value: unknown, fallback: string): string {
 function normalizeExtractedParams(rawJson: any): { params: CalculationParams; extra: Partial<ParsedAnalysisResult> } {
   const today = dayjs().format('YYYY-MM-DD');
 
+  const rawExecutionDueDate = asValidDate(rawJson.executionDueDate, '');
+  const rawDayCount = ['30_360', 'ACT_360', 'ACT_365'].includes(rawJson.dayCountConvention)
+    ? rawJson.dayCountConvention
+    : '30_360';
+
   // 核心参数校验与回退（所有金额统一精确到分位）
   const params: CalculationParams = {
     baseDate: asValidDate(rawJson.baseDate, today),
     endDate: today,
     principal: roundToFen(asFiniteNumber(rawJson.principal) || 0),
     baseInterest: roundToFen(asFiniteNumber(rawJson.baseInterest) || 0),
-    basePenalty: roundToFen(asFiniteNumber(rawJson.basePenalty) || 0),
+    // 上游模型可能分列 basePenalty/baseCompound，引擎内部合并为一个欠息池
+    basePenalty: roundToFen((asFiniteNumber(rawJson.basePenalty) || 0) + (asFiniteNumber(rawJson.baseCompound) || 0)),
     rateMode: ['LPR', 'BENCHMARK', 'FIXED'].includes(rawJson.rateMode) ? rawJson.rateMode : 'LPR',
     lprTerm: rawJson.lprTerm === '1Y' ? '1Y' : '5Y',
     lprBp: asFiniteNumber(rawJson.lprBp) || 0,
     lprFloatRatio: asFiniteNumber(rawJson.lprFloatRatio) || 0,
     fixedRate: asFiniteNumber(rawJson.fixedRate),
     penaltyMultiple: asFiniteNumber(rawJson.penaltyMultiple) || 1.5,
+    penaltyRate: asFiniteNumber(rawJson.penaltyRate),
     compoundMode: ['INT_ONLY', 'INT_AND_PENALTY', 'NONE'].includes(rawJson.compoundMode) ? rawJson.compoundMode : 'INT_AND_PENALTY',
+    dayCountConvention: rawDayCount,
     delayInterestEnabled: rawJson.delayInterestEnabled !== false,
+    executionDueDate: rawExecutionDueDate ? normalizeDate(rawExecutionDueDate) : undefined,
+    litigationFee: roundToFen(asFiniteNumber(rawJson.litigationFee) || 0),
+    preservationFee: roundToFen(asFiniteNumber(rawJson.preservationFee) || 0),
+    litigationFeeInPool: typeof rawJson.litigationFeeInPool === 'boolean' ? rawJson.litigationFeeInPool : true,
+    deductionStrategy: ['LEGAL_EXPENSE_FIRST', 'COMMERCIAL_PRINCIPAL_FIRST'].includes(rawJson.deductionStrategy)
+      ? rawJson.deductionStrategy
+      : 'LEGAL_EXPENSE_FIRST',
   };
 
   const reasoning = typeof rawJson.reasoning === 'string' && rawJson.reasoning.trim()
@@ -490,6 +505,7 @@ function normalizeExtractedParams(rawJson: any): { params: CalculationParams; ex
       baseCompound: roundToFen(asFiniteNumber(c.baseCompound) || 0),
       cutoffDate: asValidDate(c.cutoffDate, fallbackCutoff),
       litigationFee: roundToFen(asFiniteNumber(c.litigationFee) || 0),
+      litigationFeeInPool: typeof c.litigationFeeInPool === 'boolean' ? c.litigationFeeInPool : undefined,
       preservationFee: roundToFen(asFiniteNumber(c.preservationFee) || 0),
       annualRate: annualRate ?? fixedRate,
       fixedRate: fixedRate ?? annualRate,
@@ -498,6 +514,7 @@ function normalizeExtractedParams(rawJson: any): { params: CalculationParams; ex
       rateMode: (['FIXED', 'LPR', 'BENCHMARK'].includes(c.rateMode) ? c.rateMode : undefined),
       lprTerm: (['1Y', '5Y'].includes(c.lprTerm) ? c.lprTerm : undefined),
       lprBp: asFiniteNumber(c.lprBp),
+      dayCountConvention: (['30_360', 'ACT_360', 'ACT_365'].includes(c.dayCountConvention) ? c.dayCountConvention : undefined),
       executionDueDate: executionDueDate ? normalizeDate(executionDueDate) : undefined,
       notes: asString(c.notes) || undefined,
     };

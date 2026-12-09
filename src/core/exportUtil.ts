@@ -235,6 +235,11 @@ export function exportToExcel(
 
   const today = new Date().toISOString().split('T')[0];
   const s = result.settlement;
+  const dayRule = result.dayCountConvention === 'ACT_365'
+    ? '实际天数/365'
+    : result.dayCountConvention === 'ACT_360'
+      ? '实际天数/360'
+      : '30/360（每月30天、每年360天）';
 
   /* ---------------- Sheet 1：测算总览 ---------------- */
   const ws1 = newDraft([{ wch: 26 }, { wch: 20 }, { wch: 62 }]);
@@ -261,15 +266,15 @@ export function exportToExcel(
   ], 22);
 
   const overview: Array<[string, string | number, boolean, string]> = [
-    ['计息天数', `${result.totalDays} 天`, false, '实际天数算头不算尾'],
+    ['计息天数', `${result.totalDays} 天`, false, `${dayRule}，算头不算尾`],
     ['判决确认本金', Number(result.settlement.principalTarget.toFixed(2)), true, '生效法律文书确认本金'],
-    ['判决确认案件受理费', Number(result.litigationFee.toFixed(2)), true, '并入执行款清偿标的池'],
+    ['判决确认案件受理费', Number(result.litigationFee.toFixed(2)), true, result.litigationFeeInPool ? '并入执行款清偿标的池' : '已由法院退还原告，不并入执行标的（仅列示）'],
     ['判决确认保全费/执行费', Number(result.preservationFee.toFixed(2)), true, '并入执行款清偿标的池'],
     ['最新尚欠本金余额', Number(result.principal.toFixed(2)), true, result.totalRepaidPrincipal > 0 ? `已冲减本金 ￥${result.totalRepaidPrincipal.toFixed(2)}` : '未清偿本金'],
-    ['新发生利息/罚息', Number(result.newPenalty.toFixed(2)), true, '按浮动/固定利率分段计付'],
-    ['新发生复利', Number(result.newCompound.toFixed(2)), true, '滚动计收复利'],
+    ['新发生利息/罚息', Number(result.newPenalty.toFixed(2)), true, '按判决确认的罚息、复利年利率分段计付'],
+    ['新发生复利', Number(result.newCompound.toFixed(2)), true, '以尚欠利息为基数，按日线性计提（不将罚息、复利滚入基数）'],
     ['加倍迟延履行金', Number(result.delayInterest.toFixed(2)), true, delayNote],
-    ['债权应计总额(未扣还款)', Number(result.totalDebt.toFixed(2)), true, '本金+费用+各项衍生息费总额'],
+    ['债权应计总额(未扣还款)', Number(result.totalDebt.toFixed(2)), true, result.litigationFeeInPool ? '本金+费用+各项衍生息费总额' : '本金+息费+迟延金（诉讼费已退费，未并入）'],
     ['判决后已冲减还款总额', Number((result.totalRepaid || 0).toFixed(2)), true, '选定参与算息的扣款还款'],
     ['扣减还款后结欠净额', Number(result.netDebt.toFixed(2)), true, result.settlement.isFullySettled ? '债权已全额结清 (￥0.00)' : '最终应清偿/申请执行标的净额'],
   ];
@@ -321,17 +326,18 @@ export function exportToExcel(
   /* ---------------- Sheet 2：分段计息明细 ---------------- */
   const ws2 = newDraft([
     { wch: 6 }, { wch: 11 }, { wch: 11 }, { wch: 7 }, { wch: 9.5 }, { wch: 10.5 },
-    { wch: 14 }, { wch: 16 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 },
-    { wch: 11 }, { wch: 11 }, { wch: 12 }, { wch: 12 }, { wch: 14 }, { wch: 12 }, { wch: 30 },
+    { wch: 14 }, { wch: 14 }, { wch: 16 }, { wch: 9 }, { wch: 12 }, { wch: 12 },
+    { wch: 12 }, { wch: 12 }, { wch: 11 }, { wch: 11 }, { wch: 12 }, { wch: 12 },
+    { wch: 14 }, { wch: 12 }, { wch: 30 },
   ]);
 
-  addMergedRow(ws2, '分段计息明细清单（按调息周期与还款切点切割）', 'title', 18, 32);
-  addMergedRow(ws2, '单位：元 · 天数算头不算尾 · 利率为年化展示 · 迟延金基数为法释〔2014〕8号口径', 'subtitle', 18, 18);
+  addMergedRow(ws2, '分段计息明细清单（按还款切点、履行期届满日与利率调整节点切割）', 'title', 20, 32);
+  addMergedRow(ws2, `单位：元 · ${dayRule} · 天数算头不算尾 · 利率为年化展示 · 复利基数为尚欠利息 · 迟延金基数为法释〔2014〕8号口径`, 'subtitle', 20, 18);
   spacer(ws2);
 
   const detailHeader = [
-    '序号', '起息日期', '止息日期', '天数', '基准利率', '罚息利率', '计息本金',
-    '迟延金基数(法释8号)', '利息/罚息', '复利', '迟延履行金', '冲减总额',
+    '序号', '起息日期', '止息日期', '天数', '基准利率', '罚息利率', '计息本金', '复利基数',
+    '迟延金基数(法释8号)', '迟延金天数', '利息/罚息', '复利', '迟延履行金', '冲减总额',
     '抵充费用', '抵充欠息', '抵充本金', '抵充迟延金', '期末本金结余', '区间小计', '事件说明',
   ];
   addRow(ws2, detailHeader.map(h => ({ v: h, s: 'header' })), 30);
@@ -350,7 +356,9 @@ export function exportToExcel(
       { v: `${interval.baseRate.toFixed(2)}%`, s: tS },
       { v: `${interval.penaltyRate.toFixed(4)}%`, s: tS },
       { v: Number(interval.principal.toFixed(2)), s: mS },
+      { v: Number((interval.compoundBase || 0).toFixed(2)), s: mS },
       { v: Number((interval.delayBase || 0).toFixed(2)), s: mS },
+      { v: interval.delayDays || 0, s: iS },
       { v: Number(interval.interest.toFixed(2)), s: mS },
       { v: Number(interval.compound.toFixed(2)), s: mS },
       { v: Number(interval.delay.toFixed(2)), s: mS },
@@ -373,7 +381,8 @@ export function exportToExcel(
       { v: `小计 ${agreementNo}`, s: 'totalLabel' }, { v: '—', s: 'totalLabel' }, { v: '—', s: 'totalLabel' },
       { v: sumOf(iv => iv.days), s: 'totalLabel' },
       { v: '—', s: 'totalLabel' }, { v: '—', s: 'totalLabel' },
-      { v: '—', s: 'totalLabel' }, { v: '—', s: 'totalLabel' },
+      { v: '—', s: 'totalLabel' }, { v: '—', s: 'totalLabel' }, { v: '—', s: 'totalLabel' },
+      { v: sumOf(iv => iv.delayDays || 0), s: 'totalLabel' },
       { v: Number(roundToFen(sumOf(iv => iv.interest)).toFixed(2)), s: 'totalMoney' },
       { v: Number(roundToFen(sumOf(iv => iv.compound)).toFixed(2)), s: 'totalMoney' },
       { v: Number(roundToFen(sumOf(iv => iv.delay)).toFixed(2)), s: 'totalMoney' },
@@ -410,7 +419,8 @@ export function exportToExcel(
     { v: '合计', s: 'totalLabel' }, { v: '—', s: 'totalLabel' }, { v: '—', s: 'totalLabel' },
     { v: sumOf(iv => iv.days), s: 'totalLabel' },
     { v: '—', s: 'totalLabel' }, { v: '—', s: 'totalLabel' },
-    { v: '—', s: 'totalLabel' }, { v: '—', s: 'totalLabel' },
+    { v: '—', s: 'totalLabel' }, { v: '—', s: 'totalLabel' }, { v: '—', s: 'totalLabel' },
+    { v: sumOf(iv => iv.delayDays || 0), s: 'totalLabel' },
     { v: Number(sumOf(iv => iv.interest).toFixed(2)), s: 'totalMoney' },
     { v: Number(sumOf(iv => iv.compound).toFixed(2)), s: 'totalMoney' },
     { v: Number(sumOf(iv => iv.delay).toFixed(2)), s: 'totalMoney' },
@@ -454,13 +464,15 @@ export function exportToExcel(
   ], 24);
   const poolRows: Array<[string, number, string, string]> = [
     ['生效裁判确定的借款本金', s.principalTarget, '先清偿费用欠息后冲本 (或约定优先冲本)', '除一般债务利息外的法定金钱债务基数'],
-    ['生效裁判确定的案件受理费', s.litigationFeeTarget, '第 1 顺位 (费用及实现债权费用)', '法定优先受偿金钱债务'],
+    ['生效裁判确定的案件受理费', result.litigationFeeInPool ? s.litigationFeeTarget : 0,
+      result.litigationFeeInPool ? '第 1 顺位 (费用及实现债权费用)' : '不并入执行标的（已退费）',
+      result.litigationFeeInPool ? '法定优先受偿金钱债务' : `判决确认￥${s.litigationFeeTarget.toFixed(2)}，已由法院退还原告，由被告向法院缴纳`],
     ['生效裁判确定的保全费/执行费', s.preservationFeeTarget, '第 1 顺位 (费用及实现债权费用)', '法定优先受偿金钱债务'],
     ['基准日前历史欠息及罚息', s.baseInterestTarget + s.basePenaltyTarget, '第 2 顺位 (一般债务利息/罚息)', '判决主文确定的基准日前息费'],
     ['裁判后新发生利息/罚息', s.newPenaltyTarget, '第 2 顺位 (一般债务利息/罚息)', '按裁判利率分段持续计付'],
-    ['裁判后新发生复利', s.newCompoundTarget, '第 2 顺位 (一般债务利息/罚息)', '按约定月度复利计提'],
+    ['裁判后新发生复利', s.newCompoundTarget, '第 2 顺位 (一般债务利息/罚息)', '以尚欠利息为基数按日计提，不将罚息、复利滚入基数'],
     ['加倍迟延履行期间债务利息', s.delayInterestTarget, '末位清偿 (全部金钱债务清偿后再清偿)', delayNote],
-    ['债权应计总标的 (未扣减还款)', s.totalDebtTarget, '-', '以上各项本金、息费与诉讼费用合计'],
+    ['债权应计总标的 (未扣减还款)', s.totalDebtTarget, '-', result.litigationFeeInPool ? '以上各项本金、息费与诉讼费用合计' : '以上各项本金、息费合计（诉讼费已退费，未并入）'],
   ];
   poolRows.forEach(([label, val, order, note], idx) => {
     const zebra = idx % 2 === 1;
@@ -481,10 +493,11 @@ export function exportToExcel(
   ], 24);
   const pctOf = (v: number) => (s.totalRepaid > 0 ? `${((v / s.totalRepaid) * 100).toFixed(1)}%` : '0%');
   const allocRows: Array<[string, number, string, string]> = [
-    ['累计抵充诉讼与保全费用', s.allocatedFeeTotal, pctOf(s.allocatedFeeTotal), s.remainingFee === 0 ? '已全部结清' : `尚欠￥${s.remainingFee.toFixed(2)}`],
-    ['累计抵充利息/罚息/复利', s.allocatedInterestTotal, pctOf(s.allocatedInterestTotal), s.remainingInterest === 0 ? '已全部结清' : `尚欠￥${s.remainingInterest.toFixed(2)}`],
-    ['累计抵充借款本金', s.allocatedPrincipalTotal, pctOf(s.allocatedPrincipalTotal), s.remainingPrincipal === 0 ? '本金已清零(迟延金熔断)' : `尚欠￥${s.remainingPrincipal.toFixed(2)}`],
-    ['累计抵充加倍迟延履行金', s.allocatedDelayTotal, pctOf(s.allocatedDelayTotal), s.remainingDelay === 0 ? '已全部结清' : `尚欠￥${s.remainingDelay.toFixed(2)}`],
+    ['累计抵充诉讼与保全费用', s.allocatedFeeTotal, pctOf(s.allocatedFeeTotal),
+      !result.litigationFeeInPool && s.allocatedFeeTotal === 0 ? '未并入执行标的（已退费）' : (s.remainingFee === 0 ? '已全部结清' : `分项余额￥${s.remainingFee.toFixed(2)}`)],
+    ['累计抵充利息/罚息/复利', s.allocatedInterestTotal, pctOf(s.allocatedInterestTotal), s.remainingInterest === 0 ? '已全部结清' : `分项余额￥${s.remainingInterest.toFixed(2)}`],
+    ['累计抵充借款本金', s.allocatedPrincipalTotal, pctOf(s.allocatedPrincipalTotal), s.remainingPrincipal === 0 ? '本金已清零(迟延金熔断)' : `分项余额￥${s.remainingPrincipal.toFixed(2)}`],
+    ['累计抵充加倍迟延履行金', s.allocatedDelayTotal, pctOf(s.allocatedDelayTotal), s.remainingDelay === 0 ? '已全部结清' : `分项余额￥${s.remainingDelay.toFixed(2)}`],
     ['累计还款入账总额', s.totalRepaid, '100.0%', s.surplusTotal > 0 ? `存在超额结余￥${s.surplusTotal.toFixed(2)}` : '无溢缴'],
   ];
   allocRows.forEach(([label, val, pct, status], idx) => {
@@ -505,10 +518,10 @@ export function exportToExcel(
     { v: '法律依据', s: 'header' }, { v: '执行处置建议', s: 'header' },
   ], 24);
   const netRows: Array<[string, number, string, string]> = [
-    ['尚欠借款本金净额', s.remainingPrincipal, '民事判决书主文第一项', s.remainingPrincipal === 0 ? '本金结清，基数归零熔断' : '继续作为罚息基数强制执行'],
-    ['尚欠诉讼与保全费净额', s.remainingFee, '民事判决书主文/交费通知', s.remainingFee === 0 ? '费用已受偿' : '优先受偿'],
-    ['尚欠利息/罚息/复利净额', s.remainingInterest, '民事判决书主文第二项', s.remainingInterest === 0 ? '一般债务利息结清' : '强制执行'],
-    ['尚欠加倍迟延履行金净额', s.remainingDelay, '法释〔2014〕8号/民事诉讼法第264条', s.delayTerminated ? '基数清零已熔断终止计提' : '按实际履行天数计提'],
+    ['借款本金分项余额', s.remainingPrincipal, '民事判决书主文第一项', s.remainingPrincipal === 0 ? '本金结清，基数归零熔断' : '继续作为罚息基数强制执行'],
+    ['诉讼与保全费分项余额', s.remainingFee, '民事判决书主文/交费通知', s.remainingFee === 0 ? (result.litigationFeeInPool ? '费用已受偿' : '诉讼费已退费，未并入') : '优先受偿'],
+    ['利息/罚息/复利分项余额', s.remainingInterest, '民事判决书主文第二项', s.remainingInterest === 0 ? '一般债务利息结清' : '强制执行'],
+    ['加倍迟延履行金分项余额', s.remainingDelay, '法释〔2014〕8号/民事诉讼法第264条', s.delayTerminated ? '基数清零已熔断终止计提' : '按实际履行天数计提'],
   ];
   netRows.forEach(([label, val, legal, advice], idx) => {
     const zebra = idx % 2 === 1;
@@ -529,15 +542,16 @@ export function exportToExcel(
 
   /* ---------------- Sheet 4：还款抵充分配流水 ---------------- */
   const ws4 = newDraft([
-    { wch: 6 }, { wch: 12 }, { wch: 24 }, { wch: 16 }, { wch: 14 },
-    { wch: 15 }, { wch: 14 }, { wch: 16 }, { wch: 14 },
+    { wch: 6 }, { wch: 12 }, { wch: 24 }, { wch: 16 }, { wch: 13 },
+    { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 15 }, { wch: 16 }, { wch: 14 },
   ]);
-  addMergedRow(ws4, '单笔还款抵充分配流水明细清单', 'title', 8, 32);
-  addMergedRow(ws4, '按法定/约定清偿顺序逐笔展示每期还款的抵充分配去向', 'subtitle', 8, 18);
+  addMergedRow(ws4, '单笔还款抵充分配流水明细清单', 'title', 10, 32);
+  addMergedRow(ws4, '优先采用银行回单原始分类；回单未分类部分按法定/约定清偿顺序抵充', 'subtitle', 10, 18);
   spacer(ws4);
   addRow(ws4, [
     '序号', '还款日期', '交易流水号', '还款入账金额（元）', '抵充费用（元）',
-    '抵充利息罚息（元）', '抵充借款本金（元）', '抵充迟延履行金（元）', '超额溢缴款（元）',
+    '抵充利息（元）', '抵充罚息（元）', '抵充复利（元）', '抵充借款本金（元）',
+    '抵充迟延履行金（元）', '超额溢缴款（元）',
   ].map(h => ({ v: h, s: 'header' }) as Cell), 30);
 
   const renderAllocationRow = (item: typeof s.allocations[number], idx: number) => {
@@ -551,6 +565,8 @@ export function exportToExcel(
       { v: Number(item.amount.toFixed(2)), s: mS },
       { v: Number(item.allocatedFee.toFixed(2)), s: mS },
       { v: Number(item.allocatedInterest.toFixed(2)), s: mS },
+      { v: Number((item.allocatedPenalty || 0).toFixed(2)), s: mS },
+      { v: Number((item.allocatedCompound || 0).toFixed(2)), s: mS },
       { v: Number(item.allocatedPrincipal.toFixed(2)), s: mS },
       { v: Number(item.allocatedDelay.toFixed(2)), s: mS },
       { v: Number(item.surplusAmount.toFixed(2)), s: mS },
@@ -569,7 +585,7 @@ export function exportToExcel(
     let globalIdx = 0;
     groups.forEach((list, key) => {
       const groupTotal = list.reduce((sum, a) => sum + a.amount, 0);
-      addMergedRow(ws4, `协议号 ${key} （共 ${list.length} 笔 · 入账￥${roundToFen(groupTotal).toFixed(2)}）`, 'section', 8, 22);
+      addMergedRow(ws4, `协议号 ${key} （共 ${list.length} 笔 · 入账￥${roundToFen(groupTotal).toFixed(2)}）`, 'section', 10, 22);
       list.forEach(item => { renderAllocationRow(item, globalIdx++); });
       spacer(ws4);
     });

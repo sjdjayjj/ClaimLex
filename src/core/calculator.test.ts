@@ -3,7 +3,8 @@ import { InterestCalculator, calculatePerAgreement } from './calculator';
 import { CalculationParams, RepaymentRecord } from './types';
 
 const base: Omit<CalculationParams, 'principal' | 'repayments'> = {
-  baseDate: '2023-01-01',
+  // baseDate 为判决暂计日，计息自次日起算；取 2022-12-31 使区间恰为 360 天
+  baseDate: '2022-12-31',
   endDate: '2024-01-01',
   baseInterest: 0,
   basePenalty: 0,
@@ -92,6 +93,76 @@ describe('compoundMode 模式差异', () => {
     // (5000 + 3000) × 9% × 1 年
     expect(calc('INT_AND_PENALTY').newCompound).toBe(720);
     expect(calc('INT_ONLY').newCompound).not.toBe(calc('INT_AND_PENALTY').newCompound);
+  });
+});
+
+describe('陈凤英 30552 号案 · 判决附表二口径回归', () => {
+  it('附表二取数 + 12% + 回单分项抵充 + 诉讼费不入池，结欠净额应为 54285.51', () => {
+    const result = new InterestCalculator().calculate({
+      baseDate: '2026-05-28',
+      endDate: '2026-12-08',
+      principal: 43857.08,
+      baseInterest: 2023.20,
+      // 附表二：拖欠罚息 6887.86 + 拖欠复利 322.76
+      basePenalty: 7210.62,
+      rateMode: 'FIXED',
+      fixedRate: 8.18,
+      lprTerm: '1Y',
+      lprBp: 0,
+      lprFloatRatio: 0,
+      penaltyMultiple: 1.5,
+      // 判决将罚息、复利年利率下调为 12%
+      penaltyRate: 12,
+      // 判决明确不支持对罚息计收复利
+      compoundMode: 'INT_ONLY',
+      delayInterestEnabled: true,
+      executionDueDate: '2026-10-23',
+      dayCountConvention: '30_360',
+      deductionStrategy: 'LEGAL_EXPENSE_FIRST',
+      litigationFee: 1030.46,
+      // 判决写明诉讼费由法院退还原告、被告向法院缴纳
+      litigationFeeInPool: false,
+      preservationFee: 0,
+      repayments: [
+        {
+          id: 'r1',
+          serialNo: 'AT6101*****635',
+          date: '2026-08-21',
+          principal: 1118.55,
+          interest: 0,
+          penalty: 865.89,
+          compound: 15.56,
+          totalAmount: 2000,
+          selected: true,
+          agreementNo: '811032503836001',
+        },
+      ],
+    });
+
+    expect(result.totalDays).toBe(189);
+    expect(result.newPenalty).toBe(2723.10);
+    expect(result.newCompound).toBe(127.46);
+    expect(result.delayInterest).toBe(344.05);
+    expect(result.totalDebt).toBe(56285.51);
+    expect(result.netDebt).toBe(54285.51);
+
+    expect(result.litigationFee).toBe(1030.46);
+    expect(result.litigationFeeInPool).toBe(false);
+    expect(result.settlement.allocatedFeeTotal).toBe(0);
+    expect(result.settlement.allocatedPrincipalTotal).toBe(1118.55);
+    expect(result.settlement.allocatedInterestTotal).toBe(881.45);
+    expect(result.settlement.remainingPrincipal).toBe(42738.53);
+    expect(result.settlement.remainingInterest).toBe(11202.93);
+    expect(result.settlement.remainingDelay).toBe(344.05);
+    expect(result.settlement.remainingFee).toBe(0);
+
+    // 复利基数应全程锁定为尚欠利息 2023.20，不得并入新发生罚息
+    result.intervals.forEach(iv => {
+      expect(iv.compoundBase).toBe(2023.20);
+    });
+    // 迟延金金额按 46 天计算，天数列同步展示 46
+    expect(result.intervals[2].delayDays).toBe(46);
+    expect(result.intervals[2].delayBase).toBe(42738.53);
   });
 });
 

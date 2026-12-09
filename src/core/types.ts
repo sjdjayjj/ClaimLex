@@ -93,6 +93,8 @@ export interface CalculationParams {
   lprFloatRatio: number;
   fixedRate?: number;
   penaltyMultiple: number;
+  /** 判决确认的罚息/复利年利率(%)。填写后优先于 penaltyMultiple，避免用合同罚息利率绕过判决调减 */
+  penaltyRate?: number;
   compoundMode: CompoundMode;
   delayInterestEnabled: boolean;
   /** 迟延履行金计息基数范围（默认 'PRINCIPAL_ONLY' 仅本金，可选 'PRINCIPAL_AND_FEES' 含诉讼保全费） */
@@ -107,6 +109,8 @@ export interface CalculationParams {
   litigationFee?: number;
   /** 判决确认保全费/执行费 (元) */
   preservationFee?: number;
+  /** 案件受理费是否并入执行款清偿标的池（默认 true；判决已退还原告、由被告向法院缴纳时应为 false） */
+  litigationFeeInPool?: boolean;
   /** 参与算息的银行还款/扣款流水记录列表 */
   repayments?: RepaymentRecord[];
 }
@@ -126,6 +130,10 @@ export interface CalculationInterval {
   eventDesc?: string;
   /** 该节点加倍迟延金计息基数 (依据法释〔2014〕8号仅限尚未清偿的本金及固定费用，利息不作为基数) */
   delayBase?: number;
+  /** 该节点实际用于计提加倍迟延金的计息天数（含首尾取法，可能与该段计息天数不同） */
+  delayDays?: number;
+  /** 该节点复利计息基数（判决口径：尚欠利息；用于逐段回算校验） */
+  compoundBase?: number;
   /** 该节点加倍迟延金是否已触发归零熔断终止计提 */
   isDelayTerminated?: boolean;
   /** 该节点冲减总还款 (元) */
@@ -154,7 +162,12 @@ export interface RepaymentAllocationItem {
   agreementNo?: string;
   amount: number;
   allocatedFee: number;
+  /** 抵充一般利息（不含罚息、复利） */
   allocatedInterest: number;
+  /** 抵充罚息 */
+  allocatedPenalty?: number;
+  /** 抵充复利 */
+  allocatedCompound?: number;
   allocatedPrincipal: number;
   allocatedDelay: number;
   surplusAmount: number;
@@ -249,8 +262,12 @@ export interface CalculationResult {
   netDebt: number;
   /** 判决确认案件受理费 */
   litigationFee: number;
+  /** 案件受理费是否并入执行款清偿标的池 */
+  litigationFeeInPool: boolean;
   /** 判决确认保全费/执行费 */
   preservationFee: number;
+  /** 计息天数折算基准 */
+  dayCountConvention: DayCountConvention;
   /** 迟延金计息基数是否已熔断停止 */
   delayTerminated: boolean;
   /** 还款抵扣策略 */

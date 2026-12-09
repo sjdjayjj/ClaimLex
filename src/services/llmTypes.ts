@@ -114,6 +114,8 @@ export interface BatchCaseClient {
   dayCountConvention?: import('../core/types').DayCountConvention;
   /** 案件受理费 (元) */
   litigationFee?: number;
+  /** 案件受理费是否并入执行款清偿标的池（判决已退还原告、由被告向法院缴纳时为 false） */
+  litigationFeeInPool?: boolean;
   /** 保全费 (元) */
   preservationFee?: number;
   /** 该客户名下的分协议号贷款明细（附表中同一被告多行时逐行提取；单协议客户可为空） */

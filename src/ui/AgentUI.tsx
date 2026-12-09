@@ -792,19 +792,21 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
       endDate: '2026-09-11',
       principal: firstClient.principal,
       baseInterest: firstClient.baseInterest,
-      basePenalty: firstClient.basePenalty,
+      basePenalty: (firstClient.basePenalty || 0) + (firstClient.baseCompound || 0),
       rateMode: firstClient.rateMode || 'FIXED',
       fixedRate: firstClient.fixedRate || firstClient.annualRate || 7.18,
       lprTerm: firstClient.lprTerm || '1Y',
       lprBp: firstClient.lprBp || 0,
       lprFloatRatio: 0,
       penaltyMultiple: firstClient.penaltyMultiple || 1.5,
+      penaltyRate: firstClient.penaltyRate,
       compoundMode: 'NONE',
       delayInterestEnabled: true,
       deductionStrategy: 'LEGAL_EXPENSE_FIRST',
       dayCountConvention: firstClient.dayCountConvention || '30_360',
       executionDueDate: firstClient.executionDueDate || '2024-03-28',
       litigationFee: firstClient.litigationFee || 0,
+      litigationFeeInPool: firstClient.litigationFeeInPool !== false,
       preservationFee: firstClient.preservationFee || 0,
     };
 
@@ -858,6 +860,8 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
       rateMode: client.rateMode || currentParams.rateMode,
       fixedRate: client.fixedRate !== undefined ? client.fixedRate : (client.annualRate !== undefined ? client.annualRate : currentParams.fixedRate),
       penaltyMultiple: client.penaltyMultiple !== undefined ? client.penaltyMultiple : currentParams.penaltyMultiple,
+      penaltyRate: client.penaltyRate !== undefined ? client.penaltyRate : currentParams.penaltyRate,
+      litigationFeeInPool: client.litigationFeeInPool !== undefined ? client.litigationFeeInPool : currentParams.litigationFeeInPool,
       lprTerm: client.lprTerm || currentParams.lprTerm,
       lprBp: client.lprBp !== undefined ? client.lprBp : currentParams.lprBp,
       executionDueDate: client.executionDueDate || currentParams.executionDueDate,
@@ -966,6 +970,8 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
           rateMode: firstC.rateMode || effectiveParams.rateMode,
           fixedRate: firstC.fixedRate !== undefined ? firstC.fixedRate : (firstC.annualRate !== undefined ? firstC.annualRate : effectiveParams.fixedRate),
           penaltyMultiple: firstC.penaltyMultiple !== undefined ? firstC.penaltyMultiple : effectiveParams.penaltyMultiple,
+          penaltyRate: firstC.penaltyRate !== undefined ? firstC.penaltyRate : effectiveParams.penaltyRate,
+          litigationFeeInPool: firstC.litigationFeeInPool !== undefined ? firstC.litigationFeeInPool : effectiveParams.litigationFeeInPool,
           lprTerm: firstC.lprTerm || effectiveParams.lprTerm,
           lprBp: firstC.lprBp !== undefined ? firstC.lprBp : effectiveParams.lprBp,
           executionDueDate: firstC.executionDueDate || effectiveParams.executionDueDate,
@@ -1796,6 +1802,16 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                       </div>
 
                       <div className="space-y-1">
+                        <label className="block text-[11px] font-semibold text-slate-400">测算截止日</label>
+                        <input
+                          type="date"
+                          value={params.endDate}
+                          onChange={(e) => handleParamChange('endDate', e.target.value)}
+                          className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
                         <label className="block text-[11px] font-semibold text-slate-400">尚欠本金余额 (元)</label>
                         <input
                           type="number"
@@ -1930,7 +1946,9 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                           <label className="block text-[11px] font-semibold text-slate-400 flex items-center justify-between">
                             <span>固定年利率 (%)</span>
                             <span className="text-[10px] text-amber-300 font-normal">
-                              罚息: {((params.fixedRate || 0) * (params.penaltyMultiple || 1.5)).toFixed(2)}%/年
+                              {params.penaltyRate && params.penaltyRate > 0
+                                ? `判决罚息/复利: ${params.penaltyRate.toFixed(2)}%/年（优先）`
+                                : `罚息: ${((params.fixedRate || 0) * (params.penaltyMultiple || 1.5)).toFixed(2)}%/年`}
                             </span>
                           </label>
                           <input
@@ -2290,7 +2308,10 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                         </div>
                         <div className="flex justify-between text-blue-300">
                           <span>案件受理费 (诉讼费)：</span>
-                          <span className="font-mono">￥{formatMoney(result.settlement.litigationFeeTarget)}</span>
+                          <span className="font-mono">
+                            ￥{formatMoney(result.settlement.litigationFeeTarget)}
+                            {!result.litigationFeeInPool && <span className="text-[10px] text-slate-500 ml-1">(已退费，未并入)</span>}
+                          </span>
                         </div>
                         <div className="flex justify-between text-blue-300">
                           <span>保全费 / 执行费：</span>
@@ -2426,7 +2447,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                                 <td className="px-3 py-1.5 font-mono text-slate-400 hidden md:table-cell">{item.serialNo || '-'}</td>
                                 <td className="px-2 sm:px-3 py-1.5 text-right font-mono font-bold text-white">￥{formatMoney(item.amount)}</td>
                                 <td className="px-3 py-1.5 text-right font-mono text-blue-300 hidden md:table-cell">{item.allocatedFee > 0 ? `￥${formatMoney(item.allocatedFee)}` : '-'}</td>
-                                <td className="px-3 py-1.5 text-right font-mono text-amber-300 hidden md:table-cell">{item.allocatedInterest > 0 ? `￥${formatMoney(item.allocatedInterest)}` : '-'}</td>
+                                <td className="px-3 py-1.5 text-right font-mono text-amber-300 hidden md:table-cell">{(item.allocatedInterest + (item.allocatedPenalty || 0) + (item.allocatedCompound || 0)) > 0 ? `￥${formatMoney(item.allocatedInterest + (item.allocatedPenalty || 0) + (item.allocatedCompound || 0))}` : '-'}</td>
                                 <td className="px-2 sm:px-3 py-1.5 text-right font-mono text-emerald-300">{item.allocatedPrincipal > 0 ? `￥${formatMoney(item.allocatedPrincipal)}` : '-'}</td>
                                 <td className="px-3 py-1.5 text-right font-mono text-indigo-300 hidden lg:table-cell">{item.allocatedDelay > 0 ? `￥${formatMoney(item.allocatedDelay)}` : '-'}</td>
                                 <td className="px-2 sm:px-3 py-1.5 text-right font-mono text-slate-400 hidden md:table-cell">{item.surplusAmount > 0 ? `￥${formatMoney(item.surplusAmount)}` : '-'}</td>
