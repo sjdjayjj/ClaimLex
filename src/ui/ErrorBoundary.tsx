@@ -29,7 +29,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
     return (
       <div className="min-h-[100dvh] bg-slate-950 text-slate-100 flex items-center justify-center px-4 py-8">
         <div className="w-full max-w-lg rounded-2xl border border-slate-700 bg-slate-900 p-6 text-center">
-          <h1 className="text-lg font-semibold text-slate-100">界面出现了未处理的异常</h1>
+          <h1 className="text-xl font-bold text-slate-100">界面出现了未处理的异常</h1>
           <p className="mt-2 text-sm text-slate-400">
             数据不会因此丢失，可先刷新页面重试；若反复出现，请把下方错误信息反馈给管理员。
           </p>

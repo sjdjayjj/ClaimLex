@@ -61,7 +61,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({ onLogin }) => {
         <Panel tint={0.24} blur={10} className="p-6 sm:p-8">
         <form onSubmit={handleSubmit} className="space-y-5 text-slate-100">
           <div>
-            <label htmlFor="login-username" className="block text-xs font-medium text-slate-300 mb-1.5">
+            <label htmlFor="login-username" className="block text-xs font-semibold text-slate-300 mb-1.5">
               用户名
             </label>
             <GlassInput
@@ -79,7 +79,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({ onLogin }) => {
           </div>
 
           <div>
-            <label htmlFor="login-password" className="block text-xs font-medium text-slate-300 mb-1.5">
+            <label htmlFor="login-password" className="block text-xs font-semibold text-slate-300 mb-1.5">
               密码
             </label>
             <GlassInput
@@ -97,7 +97,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({ onLogin }) => {
           </div>
 
           {error && (
-            <div className="p-3 rounded-lg bg-red-950/40 border border-red-800/60 text-red-200 text-xs flex items-start gap-2">
+            <div className="p-3 rounded-lg bg-red-950/40 border border-red-800/60 text-red-200 text-xs leading-relaxed flex items-start gap-2">
               <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
@@ -117,7 +117,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({ onLogin }) => {
             )}
           </PrimaryButton>
 
-          <p className="text-[11px] text-slate-500 text-center leading-relaxed">
+          <p className="text-[11px] leading-relaxed text-slate-500 text-center">
             本系统仅供授权人员使用，所有上传文书仅用于债权清算测算
           </p>
         </form>

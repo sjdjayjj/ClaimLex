@@ -41,6 +41,8 @@ html {
 
 body {
   margin: 0;
+  /* 全站等宽数字：金额/利率/日期/天数列位对齐（tabular-nums） */
+  font-variant-numeric: tabular-nums;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   background-color: #050914;
   color: var(--lg-ink);
@@ -581,10 +583,16 @@ html, body {
   .lg-nav-tabs button {
     flex: 1 1 0;
     min-width: 0;
-    padding-inline: 6px;
-    white-space: normal;
+    padding-inline: 4px;
+    gap: 4px;
+    white-space: nowrap;
     line-height: 1.3;
-    font-size: 12px;
+    font-size: 11px;
+  }
+
+  .lg-nav-tabs button svg {
+    width: 14px;
+    height: 14px;
   }
 
   .lg-nav-tabs button span {
@@ -982,4 +990,32 @@ html, body {
 .lg-app .lg-param-grid > div > label {
   margin-bottom: 4px;
   line-height: 1.35;
+}
+
+/* ---------- 字号阶梯与对齐（2026-12-16 专项） ----------
+   桌面 / 移动（≤640）：
+   主标题 28/20·800 · 卡题 h2 16/16·700 · 小节 h3 14/14·700
+   正文 14（导语/文书）· 密集正文 12（表格/清单/说明）
+   表单标签 12/12·600 · 小标签 11/12·500 · 辅助 11/12·400
+   表头 11/12·600 · 表体 12/12 · 徽章 10/12·600（大徽章 12）
+   按钮 大 15·h48 / 常规 14·h40 / 小 12·h32 / 微 11·h28
+   字段 参数 12·h36 / 弹窗 12·h40 / 登录 16·h48，移动输入 16 防缩放
+   KPI 数字 19/16·700 · 总额 22/18·800 · 数字全站 tabular-nums */
+/* 表头同类统一：11px/600/不换行（原 11/700 与 12/700 两档、序号竖排） */
+.lg-app thead th {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.lg-app tbody td {
+  vertical-align: middle;
+}
+@media (max-width: 640px) {
+  .lg-app thead th { font-size: 12px; }
+}
+/* 表单控件不继承 body 的等宽数字，显式继承 */
+.lg-app button, .lg-app input, .lg-app select, .lg-app textarea {
+  font-variant-numeric: tabular-nums;
 }

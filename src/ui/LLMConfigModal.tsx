@@ -166,7 +166,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
             <div className="min-w-0">
               <h2 className="text-base sm:text-lg font-bold text-white flex flex-wrap items-center gap-2">
                 大模型 (LLM) 接口与推理配置
-                <span className="hidden sm:inline-block text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-blue-900/50 text-blue-300 border border-blue-700/50">
+                <span className="hidden sm:inline-block text-xs font-semibold leading-4 px-2.5 py-0.5 rounded-full bg-blue-900/50 text-blue-300 border border-blue-700/50">
                   司法文书专用
                 </span>
               </h2>
@@ -175,7 +175,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition"
+            className="w-9 h-9 grid place-items-center text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -204,8 +204,8 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                         : 'bg-slate-800/60 border-slate-700 hover:border-slate-600 text-slate-300'
                     }`}
                   >
-                    <div className="font-semibold text-xs truncate">{preset.name}</div>
-                    <div className="text-[11px] text-slate-400 truncate mt-0.5">{preset.model}</div>
+                    <div className="font-semibold text-[13px] leading-5 truncate">{preset.name}</div>
+                    <div className="text-[11px] leading-4 text-slate-400 truncate mt-0.5">{preset.model}</div>
                   </button>
                 );
               })}
@@ -217,7 +217,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
             
             {/* API 地址 */}
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1 flex flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:justify-between">
+              <label className="block text-xs font-semibold text-slate-300 mb-1.5 flex flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:justify-between">
                 <span className="flex items-center gap-1.5">
                   <Globe className="w-3.5 h-3.5 text-blue-400" />
                   API 调用完整地址 (Full Endpoint URL) <span className="text-red-400">*</span>
@@ -231,7 +231,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                 value={config.apiUrl}
                 onChange={e => setConfig({ ...config, apiUrl: e.target.value })}
                 placeholder="https://api.deepseek.com/chat/completions"
-                className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-[10px] text-white font-mono text-xs focus:outline-none focus:border-blue-500"
+                className="w-full h-10 px-3.5 bg-slate-900 border border-slate-700 rounded-[10px] text-white font-mono text-xs focus:outline-none focus:border-blue-500"
               />
 
               {/* 智能 URL 补全提示 */}
@@ -244,7 +244,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                   <button
                     type="button"
                     onClick={applyUrlFix}
-                    className="shrink-0 px-2.5 py-1 bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold rounded-lg text-[11px] transition shadow"
+                    className="shrink-0 inline-flex items-center h-7 px-2.5 bg-amber-600 hover:bg-amber-500 text-slate-950 font-semibold rounded-lg text-[11px] transition shadow"
                   >
                     一键更正
                   </button>
@@ -255,7 +255,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
             {/* 模型名称 */}
             <div>
               <div className="flex flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:justify-between mb-1">
-                <label className="text-xs font-medium text-slate-300 flex items-center gap-1.5">
+                <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
                   <Cpu className="w-3.5 h-3.5 text-indigo-400" />
                   模型名称标识 (Model Identifier) <span className="text-red-400">*</span>
                 </label>
@@ -267,10 +267,10 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                 value={config.model}
                 onChange={e => setConfig({ ...config, model: e.target.value })}
                 placeholder="例如 deepseek-flash、qwen-plus、moonshot-v1-32k 等"
-                className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-[10px] text-white font-mono text-xs focus:outline-none focus:border-blue-500"
+                className="w-full h-10 px-3.5 bg-slate-900 border border-slate-700 rounded-[10px] text-white font-mono text-xs focus:outline-none focus:border-blue-500"
               />
               <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
-                <span className="text-slate-500">常用/最新模型快速填充:</span>
+                <span className="text-xs text-slate-400">常用/最新模型快速填充:</span>
                 {[
                   'deepseek-flash',
                   'deepseek-reasoner',
@@ -282,9 +282,9 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                     key={mName}
                     type="button"
                     onClick={() => setConfig({ ...config, model: mName })}
-                    className={`px-2 py-0.5 rounded-lg font-mono border transition ${
+                    className={`inline-flex items-center h-7 px-2.5 rounded-lg font-mono font-medium border transition ${
                       config.model === mName
-                        ? 'bg-blue-600/30 border-blue-500 text-blue-300 font-semibold'
+                        ? 'bg-blue-600/30 border-blue-500 text-blue-300'
                         : 'bg-slate-800/80 border-slate-700 text-slate-400 hover:text-slate-200 hover:bg-slate-700'
                     }`}
                   >
@@ -296,7 +296,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
 
             {/* API Key */}
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1 flex flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:justify-between">
+              <label className="block text-xs font-semibold text-slate-300 mb-1.5 flex flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:justify-between">
                 <span className="flex items-center gap-1.5">
                   <Key className="w-3.5 h-3.5 text-emerald-400" />
                   API 访问密钥 (API Key / Bearer Token) <span className="text-red-400">*</span>
@@ -310,7 +310,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                   value={config.apiKey}
                   onChange={e => setConfig({ ...config, apiKey: e.target.value })}
                   placeholder="sk-..."
-                  className="w-full pl-3.5 pr-10 py-2.5 bg-slate-900 border border-slate-700 rounded-[10px] text-white font-mono text-xs focus:outline-none focus:border-blue-500"
+                  className="w-full h-10 pl-3.5 pr-10 bg-slate-900 border border-slate-700 rounded-[10px] text-white font-mono text-xs focus:outline-none focus:border-blue-500"
                 />
                 <button
                   type="button"
@@ -346,11 +346,11 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {/* 请求方法 */}
                   <div>
-                    <label className="block text-slate-400 mb-1">HTTP 请求方法</label>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1.5">HTTP 请求方法</label>
                     <select
                       value={config.method}
                       onChange={e => setConfig({ ...config, method: e.target.value as 'POST' | 'PUT' })}
-                      className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-blue-500"
+                      className="w-full h-10 px-3.5 bg-slate-900 border border-slate-700 rounded-[10px] text-white text-xs focus:outline-none focus:border-blue-500"
                     >
                       <option value="POST">POST (默认)</option>
                       <option value="PUT">PUT</option>
@@ -359,20 +359,20 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
 
                   {/* 接口版本 */}
                   <div>
-                    <label className="block text-slate-400 mb-1">接口版本 (API Version)</label>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1.5">接口版本 (API Version)</label>
                     <input
                       type="text"
                       autoComplete="off"
                       value={config.apiVersion}
                       onChange={e => setConfig({ ...config, apiVersion: e.target.value })}
                       placeholder="v1"
-                      className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-blue-500"
+                      className="w-full h-10 px-3.5 bg-slate-900 border border-slate-700 rounded-[10px] text-white text-xs focus:outline-none focus:border-blue-500"
                     />
                   </div>
 
                   {/* 数据流空闲超时 */}
                   <div>
-                    <label className="block text-slate-400 mb-1">数据流空闲超时 (秒)</label>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1.5">数据流空闲超时 (秒)</label>
                     <input
                       type="number"
                       inputMode="numeric"
@@ -381,9 +381,9 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                       max={600}
                       value={Math.round((config.timeoutMs || 90000) / 1000)}
                       onChange={e => setConfig({ ...config, timeoutMs: Math.max(10, Number(e.target.value)) * 1000 })}
-                      className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-white focus:outline-none focus:border-blue-500"
+                      className="w-full h-10 px-3.5 bg-slate-900 border border-slate-700 rounded-[10px] text-white text-xs focus:outline-none focus:border-blue-500"
                     />
-                    <p className="text-[10px] text-slate-500 mt-1">
+                    <p className="text-[11px] leading-relaxed text-slate-500 mt-1.5">
                       仅在连续 N 秒未收到任何模型数据时才中断；每收到一次数据自动续期。长文书推理可保持 90 秒默认值。
                     </p>
                   </div>
@@ -392,7 +392,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                 {/* 本地代理转发开关 */}
                 <div className="p-3 rounded-lg bg-blue-950/30 border border-blue-800/40 flex items-center justify-between">
                   <div>
-                    <div className="text-slate-200 font-semibold flex items-center gap-1.5">
+                    <div className="text-[13px] leading-5 text-slate-200 font-semibold flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
                       本地开发服务器代理转发 (消除浏览器跨域 CORS 拦截)
                     </div>
@@ -431,9 +431,9 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                 {/* 深度思考开关 (DeepSeek thinking) */}
                 <div className="p-3 rounded-lg bg-slate-950/60 border border-slate-800 flex items-center justify-between gap-3">
                   <div>
-                    <div className="text-slate-200 font-semibold flex items-center gap-1.5 text-sm">
+                    <div className="text-[13px] leading-5 text-slate-200 font-semibold flex items-center gap-1.5">
                       深度思考模式 (Thinking)
-                      <span className={`text-[10px] px-1.5 py-0.5 rounded border ${config.enableThinking === false ? 'bg-slate-800 text-slate-400 border-slate-700' : 'bg-indigo-950/60 text-indigo-300 border-indigo-700/50'}`}>
+                      <span className={`text-[10px] leading-[14px] font-semibold px-2 py-0.5 rounded-full border ${config.enableThinking === false ? 'bg-slate-800 text-slate-400 border-slate-700' : 'bg-indigo-950/60 text-indigo-300 border-indigo-700/50'}`}>
                         {config.enableThinking === false ? '已关闭' : '已开启'}
                       </span>
                     </div>
@@ -457,11 +457,11 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                 {/* 自定义 Headers 列表 */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <label className="text-slate-300 font-medium">自定义 Request Headers</label>
+                    <label className="text-xs font-semibold text-slate-300">自定义 Request Headers</label>
                     <button
                       type="button"
                       onClick={handleAddHeader}
-                      className="text-[11px] flex items-center gap-1 text-blue-400 hover:text-blue-300"
+                      className="inline-flex items-center h-7 px-2 -mr-2 rounded-lg text-xs font-medium gap-1 text-blue-400 hover:text-blue-300"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       添加 Header
@@ -469,7 +469,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                   </div>
 
                   {(!config.customHeaders || config.customHeaders.length === 0) ? (
-                    <div className="text-[11px] text-slate-500 italic py-2">
+                    <div className="text-xs text-slate-500 italic py-2">
                       暂无自定义 Header（默认已自动携带 Content-Type 与 Authorization）
                     </div>
                   ) : (
@@ -487,14 +487,14 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                             placeholder="Header Name (例如 X-Custom-Auth)"
                             value={item.key}
                             onChange={e => handleUpdateHeader(idx, 'key', e.target.value)}
-                            className="flex-1 min-w-[140px] px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded text-xs text-white"
+                            className="flex-1 min-w-[140px] h-10 px-3.5 bg-slate-900 border border-slate-700 rounded-[10px] text-xs text-white"
                           />
                           <input
                             type="text"
                             placeholder="Header Value"
                             value={item.value}
                             onChange={e => handleUpdateHeader(idx, 'value', e.target.value)}
-                            className="flex-1 min-w-[140px] px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded text-xs text-white"
+                            className="flex-1 min-w-[140px] h-10 px-3.5 bg-slate-900 border border-slate-700 rounded-[10px] text-xs text-white"
                           />
                           <button
                             type="button"
@@ -527,7 +527,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
               ) : (
                 <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
               )}
-              <div className="flex-1 whitespace-pre-wrap font-mono text-[11px]">
+              <div className="flex-1 whitespace-pre-wrap font-mono text-xs leading-relaxed">
                 {testResult.message}
               </div>
             </div>
@@ -541,7 +541,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
             type="button"
             onClick={handleTestConnection}
             disabled={isTesting || !config.apiUrl.trim()}
-            className="flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2 bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-200 rounded-xl text-xs font-medium transition border border-slate-700"
+            className="flex items-center justify-center gap-2 w-full sm:w-auto h-10 px-4 bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-200 rounded-xl text-sm font-medium transition border border-slate-700"
           >
             {isTesting ? (
               <>
@@ -560,12 +560,12 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 sm:flex-none px-4 py-2 rounded-xl border border-slate-700/60 bg-slate-800/60 hover:bg-slate-700/80 text-slate-300 hover:text-white text-xs font-medium transition"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center h-10 px-4 rounded-xl border border-slate-700/60 bg-slate-800/60 hover:bg-slate-700/80 text-slate-300 hover:text-white text-sm font-medium transition"
             >
               取消
             </button>
             <PrimaryButton type="button" onClick={handleSave} className="flex-1 sm:flex-none font-semibold">
-              <Save className="w-3.5 h-3.5" />
+              <Save className="w-4 h-4" />
               保存并生效
             </PrimaryButton>
           </div>
