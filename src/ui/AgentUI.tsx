@@ -1012,11 +1012,11 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
   };
 
   return (
-    <div className="lg-root min-h-screen text-slate-100 p-4 sm:p-6 lg:p-8 font-sans">
+    <div className="lg-root min-h-screen text-slate-100 p-3 sm:p-6 lg:p-8 font-sans">
       <div className="max-w-7xl mx-auto space-y-6">
 
         {/* 顶部现代化控制台 Header */}
-        <Panel className="relative overflow-hidden p-6 sm:p-8">
+        <Panel className="relative overflow-hidden p-4 sm:p-8">
           <div className="absolute -top-24 -right-24 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none" />
 
@@ -1034,8 +1034,8 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                 </span>
               </div>
 
-              <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight text-white flex items-center gap-3">
-                <Scale className="w-8 h-8 text-blue-400" />
+              <h1 className="text-lg sm:text-3xl font-extrabold leading-snug sm:leading-normal tracking-tight text-white flex items-center gap-3">
+                <Scale className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 text-blue-400" />
                 基于大模型 Agent 的金融借贷纠纷智能裁判与债权清算助理
               </h1>
 
@@ -1045,7 +1045,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
             </div>
 
             {/* 顶栏操作区：配置模型与打印 */}
-            <div className="flex flex-wrap items-center gap-3 self-stretch lg:self-auto justify-end">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 self-stretch lg:self-auto justify-start lg:justify-end">
               {/* 大模型配置入口按钮 */}
               <button
                 onClick={() => setIsConfigOpen(true)}
@@ -1088,15 +1088,15 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
           </div>
 
           {/* 导航 Tab：Liquid Glass 透镜分段 */}
-          <div className="mt-6 pt-4 border-t border-slate-800/80 overflow-x-auto">
+          <div className="lg-nav-tabs mt-5 sm:mt-6 pt-4 border-t border-slate-800/80">
             <Tabs
               aria-label="主导航"
               value={activeTab}
               onValueChange={(v) => setActiveTab(v as typeof activeTab)}
               options={[
-                { value: 'agent', label: 'AI Agent 智能解纷主控台', icon: <Bot className="w-4 h-4" /> },
-                { value: 'rates', label: '利率数据中心 (2000-2026)', icon: <Database className="w-4 h-4" /> },
-                { value: 'guide', label: '司法裁判规则说明', icon: <HelpCircle className="w-4 h-4" /> },
+                { value: 'agent', label: 'AI 主控台', icon: <Bot className="w-4 h-4" /> },
+                { value: 'rates', label: '利率数据中心', icon: <Database className="w-4 h-4" /> },
+                { value: 'guide', label: '裁判规则说明', icon: <HelpCircle className="w-4 h-4" /> },
               ]}
             />
           </div>
@@ -1134,7 +1134,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
           <div className="space-y-6">
 
             {/* 步骤 1：文书感知与输入 */}
-            <Panel className="p-6 space-y-4">
+            <Panel className="p-4 sm:p-6 space-y-4">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-slate-800">
                 <div className="flex items-center gap-2.5">
                   <div className="w-7 h-7 rounded-lg bg-blue-600/20 text-blue-400 flex items-center justify-center font-bold text-sm border border-blue-500/30">
@@ -1151,7 +1151,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     onClick={loadSample}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition-all shadow-sm"
+                    className="inline-flex w-full sm:w-auto justify-center sm:justify-start items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition-all shadow-sm"
                     title="载入普通单一案件判决书示例"
                   >
                     <FileText className="w-3.5 h-3.5 text-blue-400" /> 单一案件样例
@@ -1159,7 +1159,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
 
                   <button
                     onClick={loadBatchSample}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-950 text-blue-300 border border-blue-700/60 hover:bg-blue-900/80 transition-all shadow-sm"
+                    className="inline-flex w-full sm:w-auto justify-center sm:justify-start items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-950 text-blue-300 border border-blue-700/60 hover:bg-blue-900/80 transition-all shadow-sm"
                     title="载入包含《原告诉讼请求附表》的批量案件裁判文书示例（含多位借款人）"
                   >
                     <Layers className="w-3.5 h-3.5 text-indigo-400" /> 载入批量案件附表样例 (消金系列案)
@@ -1167,7 +1167,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
 
                   <button
                     onClick={handleLoadSampleReceipt}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-950 text-emerald-300 border border-emerald-700/60 hover:bg-emerald-900/80 transition-all shadow-sm"
+                    className="inline-flex w-full sm:w-auto justify-center sm:justify-start items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-950 text-emerald-300 border border-emerald-700/60 hover:bg-emerald-900/80 transition-all shadow-sm"
                     title="载入银行个人贷款扣款回单明细流水示例（秦某 25.87万元借款扣款表）"
                   >
                     <Receipt className="w-3.5 h-3.5 text-emerald-400" /> 载入扣款回单流水样例
@@ -1189,7 +1189,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                   <button
                     onClick={() => repaymentFileInputRef.current?.click()}
                     disabled={isUploading}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-900/60 hover:bg-emerald-800 text-emerald-200 border border-emerald-700/60 transition-all shadow-sm"
+                    className="inline-flex w-full sm:w-auto justify-center sm:justify-start items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-900/60 hover:bg-emerald-800 text-emerald-200 border border-emerald-700/60 transition-all shadow-sm"
                     title="独立上传并提取行内《个人贷款扣款回单》PDF 表格流水（多协议号案件可一次选中多份回单，每个协议号一份，系统将按协议号分账）"
                   >
                     <CreditCard className="w-3.5 h-3.5 text-emerald-400" /> 导入扣款明细 (PDF，可多选)
@@ -1205,7 +1205,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                   <button
                     onClick={() => fileInputRef.current?.click()}
                     disabled={isUploading}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-md shadow-blue-600/20 transition-all"
+                    className="inline-flex w-full sm:w-auto justify-center sm:justify-start items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-md shadow-blue-600/20 transition-all"
                   >
                     {isUploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileUp className="w-3.5 h-3.5" />}
                     {isUploading ? '正在深度解析 PDF...' : '上传裁判文书 (PDF)'}
@@ -1247,7 +1247,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                       value={clientFilter}
                       onChange={(e) => setClientFilter(e.target.value)}
                       placeholder="输入姓名，仅解析该客户"
-                      className="w-44 bg-[rgba(51,80,156,0.38)] text-white"
+                      className="w-40 max-w-[52vw] bg-[rgba(51,80,156,0.38)] text-white"
                       inputClassName="text-xs"
                     />
                       {clientFilter.trim() && (
@@ -1290,12 +1290,12 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                   )}
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
                   {/* 模型 API 原始输出悬浮窗开关（实时观察运行状态 / 排查超时） */}
                   <button
                     onClick={() => setShowApiPanel(!showApiPanel)}
                     title="悬浮窗实时展示大模型 API 原始输出（思考过程与 JSON 正文），用于确认运行状态与排查超时"
-                    className={`relative inline-flex items-center gap-2 px-4 py-3 rounded-xl text-xs font-semibold border transition-all ${
+                    className={`relative inline-flex justify-center items-center gap-2 px-4 py-3 rounded-xl text-xs font-semibold border transition-all ${
                       showApiPanel
                         ? 'bg-cyan-950 text-cyan-200 border-cyan-600/60 shadow-lg shadow-cyan-900/40'
                         : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800 hover:text-cyan-200'
@@ -1315,7 +1315,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                     size="lg"
                     onClick={handleExecuteAgent}
                     disabled={isParsing || !inputText.trim()}
-                    className="font-bold"
+                    className="font-bold w-full sm:w-auto"
                   >
                     {isParsing ? (
                       <>
@@ -1335,7 +1335,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
 
             {/* 步骤 2：大模型司法分析报告与要素结构化展示 */}
             {analysisResult && (
-              <Panel className="p-6 space-y-5">
+              <Panel className="p-4 sm:p-6 space-y-5">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-slate-800">
                   <div className="flex items-center gap-2.5">
                     <div className="w-7 h-7 rounded-lg bg-indigo-600/20 text-indigo-400 flex items-center justify-center font-bold text-sm border border-indigo-500/30">
@@ -2054,7 +2054,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
 
             {/* 步骤 3：执行层（精确清算成果与法庭证据清单） */}
             {result && (
-              <Panel className="p-6 space-y-6">
+              <Panel className="p-4 sm:p-6 space-y-6">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-slate-800">
                   <div className="flex items-center gap-2.5">
                     <div className="w-7 h-7 rounded-lg bg-emerald-600/20 text-emerald-400 flex items-center justify-center font-bold text-sm border border-emerald-500/30">
@@ -2448,7 +2448,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
 
         {/* ---------------- 视图 2：内置利率数据中心 ---------------- */}
         {activeTab === 'rates' && (
-          <Panel className="p-6 space-y-4">
+          <Panel className="p-4 sm:p-6 space-y-4">
             <div className="flex justify-between items-center pb-3 border-b border-slate-800">
               <div>
                 <h2 className="text-base font-bold text-white">中国人民银行贷款基准利率及全国银行间 LPR 历史数据库</h2>
@@ -2459,7 +2459,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
             </div>
 
             <div className="overflow-x-auto rounded-xl border border-slate-800">
-              <table className="min-w-full divide-y divide-slate-800 text-xs">
+              <table className="min-w-[600px] w-full divide-y divide-slate-800 text-xs">
                 <thead className="bg-slate-950 text-slate-300">
                   <tr>
                     <th className="px-4 py-3 text-left">生效/公布日期</th>
@@ -2472,9 +2472,9 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                 <tbody className="divide-y divide-slate-800 bg-slate-900/40">
                   {RATE_HISTORY.map((item, idx) => (
                     <tr key={idx} className="hover:bg-slate-800/50">
-                      <td className="px-4 py-2.5 font-mono text-slate-200">{item.date}</td>
+                      <td className="px-4 py-2.5 font-mono text-slate-200 whitespace-nowrap">{item.date}</td>
                       <td className="px-4 py-2.5">
-                        <span className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
+                        <span className={`px-2 py-0.5 rounded text-[11px] font-semibold whitespace-nowrap ${
                           item.type === 'LPR' ? 'bg-blue-900/50 text-blue-300 border border-blue-700/50' : 'bg-purple-900/50 text-purple-300 border border-purple-700/50'
                         }`}>
                           {item.type === 'LPR' ? 'LPR报价' : '央行基准'}
@@ -2482,7 +2482,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                       </td>
                       <td className="px-4 py-2.5 text-right font-mono text-blue-400 font-medium">{item.r1.toFixed(2)}%</td>
                       <td className="px-4 py-2.5 text-right font-mono text-emerald-400 font-medium">{item.r5.toFixed(2)}%</td>
-                      <td className="px-4 py-2.5 text-slate-400">{item.remark}</td>
+                      <td className="px-4 py-2.5 text-slate-400 min-w-[180px]">{item.remark}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -2493,7 +2493,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
 
         {/* ---------------- 视图 3：司法裁判与算法规则说明 ---------------- */}
         {activeTab === 'guide' && (
-          <Panel className="p-6 space-y-6">
+          <Panel className="p-4 sm:p-6 space-y-6">
             <div>
               <h2 className="text-base font-bold text-white">金融借款司法清算核心计算逻辑与裁判依据</h2>
               <p className="text-xs text-slate-400 mt-1">符合《最高人民法院关于审理民间借贷案件适用法律若干问题的规定》及金融借款司法解释标准。</p>

@@ -562,7 +562,50 @@ body {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* 移动端防横向溢出：装饰光斑/玻璃 canvas 出血不撑宽页面 */
+html, body {
+  overflow-x: clip;
+}
+
+.lg-root {
+  overflow-x: clip;
+}
+
 @media (max-width: 640px) {
+  /* 主导航分段：等宽铺满、标签换行，不再横向截断 */
+  .lg-nav-tabs > * {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .lg-nav-tabs button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 6px;
+    white-space: normal;
+    line-height: 1.3;
+    font-size: 12px;
+  }
+
+  .lg-nav-tabs button span {
+    min-width: 0;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  /* 弹窗与字段不超视口 */
+  .lg-app .fixed.inset-0 > * {
+    min-width: 0;
+    max-width: calc(100vw - 1rem);
+  }
+
+  .lg-app input,
+  .lg-app select,
+  .lg-app textarea {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
   /* 触控目标最小 44×44，避免误触 */
   input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
   select,

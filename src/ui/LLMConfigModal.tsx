@@ -155,7 +155,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-2xl max-h-[calc(100dvh-1rem)] sm:max-h-[90vh] overflow-y-auto bg-slate-900 border border-slate-700/70 rounded-2xl shadow-2xl text-slate-100 flex flex-col">
+      <div className="relative w-full min-w-0 max-w-[calc(100vw-1rem)] sm:max-w-2xl max-h-[calc(100dvh-1rem)] sm:max-h-[90vh] overflow-y-auto bg-slate-900 border border-slate-700/70 rounded-2xl shadow-2xl text-slate-100 flex flex-col">
         
         {/* 标题栏 */}
         <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-800 bg-slate-900 sticky top-0 z-10">
@@ -190,7 +190,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
               <Sparkles className="w-3.5 h-3.5 text-yellow-400" />
               快捷选择官方/主流模型预设模板
             </label>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 gap-2">
               {LLM_PRESETS.map(preset => {
                 const isSelected = config.apiUrl === preset.apiUrl && config.model === preset.model;
                 return (
