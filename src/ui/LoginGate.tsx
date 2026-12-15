@@ -41,12 +41,12 @@ export const LoginGate: React.FC<LoginGateProps> = ({ onLogin }) => {
   return (
     <div className="lg-root min-h-[100dvh] flex items-start sm:items-center justify-center p-4 py-8 sm:py-4 relative overflow-x-hidden">
       {/* 背景光斑 */}
-      <div className="absolute -top-32 -right-32 w-[28rem] h-[28rem] bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-32 -left-32 w-[28rem] h-[28rem] bg-indigo-600/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -top-32 -right-32 w-[28rem] h-[28rem] bg-blue-500/30 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-32 -left-32 w-[28rem] h-[28rem] bg-violet-500/25 rounded-full blur-3xl pointer-events-none" />
 
       <div className="relative z-10 w-full max-w-md">
         <div className="text-center mb-6 sm:mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-blue-500/10 border border-blue-500/20 mb-4">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-blue-400/15 border border-blue-300/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_28px_rgba(53,99,232,0.35)] backdrop-blur-md mb-4">
             <Scale className="w-9 h-9 text-blue-400" />
           </div>
           <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
@@ -58,7 +58,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({ onLogin }) => {
           </p>
         </div>
 
-        <Panel className="p-6 sm:p-8">
+        <Panel tint={0.24} blur={10} className="p-6 sm:p-8">
         <form onSubmit={handleSubmit} className="space-y-5 text-slate-100">
           <div>
             <label htmlFor="login-username" className="block text-xs font-medium text-slate-300 mb-1.5">
@@ -69,12 +69,12 @@ export const LoginGate: React.FC<LoginGateProps> = ({ onLogin }) => {
               type="text"
               autoComplete="username"
               size="lg"
-              tint={0.55}
+              material="tinted"
               clearable={false}
               value={username}
               onChange={e => setUsername(e.target.value)}
               placeholder="请输入用户名"
-              className="w-full"
+              className="w-full bg-[rgba(51,80,156,0.38)] text-white"
             />
           </div>
 
@@ -87,12 +87,12 @@ export const LoginGate: React.FC<LoginGateProps> = ({ onLogin }) => {
               type="password"
               autoComplete="current-password"
               size="lg"
-              tint={0.55}
+              material="tinted"
               clearable={false}
               value={password}
               onChange={e => setPassword(e.target.value)}
               placeholder="请输入密码"
-              className="w-full"
+              className="w-full bg-[rgba(51,80,156,0.38)] text-white"
             />
           </div>
 

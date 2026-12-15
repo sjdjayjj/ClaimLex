@@ -1243,11 +1243,11 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                       <GlassInput
                       size="sm"
                       clearable={false}
-                      tint={0.55}
+                      material="tinted"
                       value={clientFilter}
                       onChange={(e) => setClientFilter(e.target.value)}
                       placeholder="输入姓名，仅解析该客户"
-                      className="w-44"
+                      className="w-44 bg-[rgba(51,80,156,0.38)] text-white"
                       inputClassName="text-xs"
                     />
                       {clientFilter.trim() && (

@@ -14,13 +14,13 @@
   --lg-accent: #3563e8;
   --lg-accent-2: #4a72c9;
   --lg-ink: #eef2fb;
-  --lg-surface: rgba(23, 31, 53, 0.52);
+  --lg-surface: rgba(27, 42, 77, 0.40);
   --lg-control: rgba(148, 178, 255, 0.10);
-  --lg-field: rgba(8, 13, 28, 0.55);
+  --lg-field: rgba(16, 26, 52, 0.42);
   --lg-hairline: rgba(165, 196, 255, 0.16);
   /* 镜面内高光：上缘受光、下缘微反光、左右缘细光，模拟玻璃厚度 */
   --lg-specular:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
     inset 0 -1px 0 rgba(255, 255, 255, 0.04),
     inset 1px 0 0 rgba(255, 255, 255, 0.05),
     inset -1px 0 0 rgba(255, 255, 255, 0.05);
@@ -47,19 +47,23 @@ body {
   min-height: 100dvh;
 }
 
-/* 极光氛围层：玻璃面透出的蓝/紫/青光晕，固定在内容之后 */
-body::before {
-  content: "";
-  position: fixed;
+/* 极光氛围层：必须是真实 DOM 元素（App.tsx 的 .lg-aurora），
+   玻璃引擎的 DOM 快照不绘制 ::before/::after，伪元素光晕
+   玻璃折射不到、只会采样到近黑底色。绝对定位铺满根容器，
+   以 100dvh 为一屏纵向重复，长页面滚动时氛围不断档。 */
+.lg-aurora {
+  position: absolute;
   inset: 0;
-  z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(58rem 38rem at 12% -8%, rgba(53, 99, 232, 0.34), transparent 62%),
-    radial-gradient(50rem 34rem at 88% 4%, rgba(124, 92, 246, 0.26), transparent 60%),
-    radial-gradient(44rem 40rem at 78% 96%, rgba(34, 178, 196, 0.18), transparent 62%),
-    radial-gradient(38rem 30rem at 4% 88%, rgba(74, 114, 201, 0.22), transparent 60%),
-    linear-gradient(168deg, #081026 0%, #050914 46%, #04070f 100%);
+    radial-gradient(58rem 38rem at 12% -6%, rgba(53, 99, 232, 0.58), transparent 62%),
+    radial-gradient(50rem 34rem at 88% 2%, rgba(124, 92, 246, 0.48), transparent 60%),
+    radial-gradient(46rem 36rem at 50% 44%, rgba(74, 114, 201, 0.34), transparent 64%),
+    radial-gradient(44rem 40rem at 80% 96%, rgba(34, 178, 196, 0.34), transparent 62%),
+    radial-gradient(38rem 30rem at 2% 88%, rgba(53, 99, 232, 0.40), transparent 60%),
+    linear-gradient(168deg, #0c1738 0%, #071026 46%, #050914 100%);
+  background-size: 100% 100dvh;
+  background-repeat: repeat-y;
 }
 
 ::selection {
@@ -595,7 +599,7 @@ body::before {
     --lg-field: #0a1122;
   }
 
-  body::before {
+  .lg-aurora {
     display: none;
   }
 
@@ -647,7 +651,7 @@ body::before {
     color: #000 !important;
   }
 
-  body::before {
+  .lg-aurora {
     display: none !important;
   }
 
@@ -666,3 +670,45 @@ body::before {
 
 /* 占位字对比度（深色玻璃字段） */
 .lg-app input::placeholder, .lg-app textarea::placeholder { color: rgba(175, 198, 238, 0.58); }
+
+/* ---------- 真玻璃宿主修正 ----------
+   .lg-app 字段档会给 GlassInput 内部原生 input 涂上近黑字段面，
+   盖住引擎绘制的玻璃；玻璃宿主内的 input 必须透明。 */
+.lg-app div[data-glass-host] > input {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+
+/* 玻璃输入聚焦光环（宿主 box-shadow 被引擎 !important 清除，用 outline） */
+.lg-app div[data-glass-host]:has(> input):focus-within {
+  outline: 2px solid rgba(91, 131, 214, 0.85);
+  outline-offset: 2px;
+}
+
+/* 镜面高光叠加：面板/主按钮/玻璃输入的上缘受光与边缘细光。
+   伪元素不进引擎快照，只做视觉高光，不影响折射采样。 */
+.lg-panel::after,
+.lg-primary-glass::after,
+.lg-app div[data-glass-host]:has(> input)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03) 34%, transparent 55%),
+    linear-gradient(115deg, rgba(165, 196, 255, 0.10), transparent 42%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.10),
+    inset 1px 0 0 rgba(255, 255, 255, 0.12),
+    inset -1px 0 0 rgba(255, 255, 255, 0.12);
+}
+
+.lg-primary-glass::after {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.06) 42%, rgba(0, 0, 0, 0.10) 100%);
+}

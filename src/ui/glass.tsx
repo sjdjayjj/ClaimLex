@@ -18,7 +18,7 @@ import {
 export type PanelProps = GlassCardProps;
 
 /**
- * 玻璃面板。tint 0.42 / blur 6 / saturation 1.9 / tintColor #171f35，
+ * 玻璃面板。tint 0.30 / blur 8 / saturation 2.0 / tintColor #1b2a4d，边缘镜面线 borderAlpha 0.55，
  * 默认 rounded-3xl（className 带 rounded-* 时以调用方为准）。
  * 额外带 Tailwind 3 可生成的 fallback 类：上游 fallback 用的是
  * Tailwind 4 变量简写（bg-white/(--glass-card-tint) 等），
@@ -28,8 +28,8 @@ export type PanelProps = GlassCardProps;
 export function Panel({
   children,
   className = '',
-  tint = 0.42,
-  blur = 6,
+  tint = 0.30,
+  blur = 8,
   optics,
   ...rest
 }: PanelProps) {
@@ -38,8 +38,8 @@ export function Panel({
     <GlassCard
       tint={tint}
       blur={blur}
-      optics={{ saturation: 1.9, tintColor: '#171f35', ...optics }}
-      className={`${corners} border border-white/10 bg-[rgba(23,31,53,0.42)] text-slate-100 backdrop-blur-[6px] backdrop-saturate-[1.9] ${className}`}
+      optics={{ saturation: 2.0, tintColor: '#1b2a4d', borderColor: '#c4daff', borderAlpha: 0.55, outlineColor: '#a5c4ff', outlineAlpha: 0.28, ...optics }}
+      className={`lg-panel ${corners} border border-white/20 bg-[rgba(27,42,77,0.30)] text-slate-100 backdrop-blur-[8px] backdrop-saturate-[2] shadow-[0_24px_60px_rgba(2,6,18,0.5)] ${className}`}
       {...rest}
     >
       {children}
@@ -54,7 +54,7 @@ export type PrimaryButtonProps = Omit<GlassButtonProps, 'material'> & {
 /** 主操作按钮：accent 染色的 tinted 玻璃。 */
 export function PrimaryButton({ children, className = '', ...rest }: PrimaryButtonProps) {
   return (
-    <GlassButton material="tinted" className={`bg-[#3563e8] text-white ${className}`} {...rest}>
+    <GlassButton material="tinted" className={`lg-primary-glass border border-white/30 bg-[#2f56c4] text-white shadow-[0_12px_32px_rgba(53,99,232,0.5)] ${className}`} {...rest}>
       {children}
     </GlassButton>
   );
