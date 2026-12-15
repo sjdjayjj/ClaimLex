@@ -2,11 +2,555 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================================
+   ClaimLex Liquid Glass 设计系统（深色单主题）
+   业务代码继续使用 slate/blue 语义类名，本层把它们映射为
+   玻璃材质：透光磨砂面（surface）/ 控件档（control）/
+   内凹字段档（field）/ accent 渐变。选择器统一加 .lg-app
+   前缀提高特异性，覆盖 Tailwind 工具类而不改业务 className。
+   ============================================================ */
+
+:root {
+  --lg-accent: #3563e8;
+  --lg-accent-2: #4a72c9;
+  --lg-ink: #eef2fb;
+  --lg-surface: rgba(23, 31, 53, 0.52);
+  --lg-control: rgba(148, 178, 255, 0.10);
+  --lg-field: rgba(8, 13, 28, 0.55);
+  --lg-hairline: rgba(165, 196, 255, 0.16);
+  /* 镜面内高光：上缘受光、下缘微反光、左右缘细光，模拟玻璃厚度 */
+  --lg-specular:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    inset 1px 0 0 rgba(255, 255, 255, 0.05),
+    inset -1px 0 0 rgba(255, 255, 255, 0.05);
+  --lg-shadow:
+    0 18px 44px rgba(2, 6, 18, 0.45),
+    0 4px 14px rgba(2, 6, 18, 0.35);
+  --lg-field-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(0, 0, 0, 0.35),
+    inset 0 -1px 0 rgba(165, 196, 255, 0.08);
+}
+
+html {
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 155, 230, 0.4) transparent;
+}
+
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  background-color: #f1f5f9;
-  color: #1f2937;
+  background-color: #050914;
+  color: var(--lg-ink);
+  min-height: 100dvh;
+}
+
+/* 极光氛围层：玻璃面透出的蓝/紫/青光晕，固定在内容之后 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(58rem 38rem at 12% -8%, rgba(53, 99, 232, 0.34), transparent 62%),
+    radial-gradient(50rem 34rem at 88% 4%, rgba(124, 92, 246, 0.26), transparent 60%),
+    radial-gradient(44rem 40rem at 78% 96%, rgba(34, 178, 196, 0.18), transparent 62%),
+    radial-gradient(38rem 30rem at 4% 88%, rgba(74, 114, 201, 0.22), transparent 60%),
+    linear-gradient(168deg, #081026 0%, #050914 46%, #04070f 100%);
+}
+
+::selection {
+  background: rgba(53, 99, 232, 0.55);
+  color: #fff;
+}
+
+.lg-app svg {
+  flex-shrink: 0;
+}
+
+/* 根容器透明，不遮氛围层 */
+.lg-app .lg-root,
+.lg-root {
+  background: transparent;
+}
+
+/* ---------- 材质覆盖层 ---------- */
+
+/* 面板档：bg-slate-900 系列 → 透光磨砂 */
+.lg-app .bg-slate-900,
+.lg-app .bg-slate-900\/70,
+.lg-app .bg-slate-900\/80,
+.lg-app .bg-slate-900\/90,
+.lg-app .bg-slate-900\/95 {
+  background:
+    linear-gradient(145deg, rgba(165, 196, 255, 0.10), rgba(165, 196, 255, 0.02) 42%, rgba(53, 99, 232, 0.05)),
+    var(--lg-surface);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  backdrop-filter: blur(18px) saturate(1.7);
+  box-shadow: var(--lg-specular), var(--lg-shadow);
+}
+
+/* 低不透明度面板更透一档，保留原有层次 */
+.lg-app .bg-slate-900\/30,
+.lg-app .bg-slate-900\/40,
+.lg-app .bg-slate-900\/50,
+.lg-app .bg-slate-900\/60 {
+  background:
+    linear-gradient(145deg, rgba(165, 196, 255, 0.08), rgba(165, 196, 255, 0.01) 45%, rgba(53, 99, 232, 0.04)),
+    rgba(23, 31, 53, 0.34);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  backdrop-filter: blur(18px) saturate(1.7);
+  box-shadow: var(--lg-specular), var(--lg-shadow);
+}
+
+/* 控件档：bg-slate-800/700/600 系列 → 亮一档的玻璃控件 */
+.lg-app .bg-slate-800,
+.lg-app .bg-slate-800\/60,
+.lg-app .bg-slate-800\/80,
+.lg-app .bg-slate-800\/90,
+.lg-app .bg-slate-700,
+.lg-app .bg-slate-600 {
+  background:
+    linear-gradient(160deg, rgba(196, 218, 255, 0.10), rgba(196, 218, 255, 0.02) 55%),
+    var(--lg-control);
+  -webkit-backdrop-filter: blur(12px) saturate(1.6);
+  backdrop-filter: blur(12px) saturate(1.6);
+  box-shadow: var(--lg-specular), 0 6px 18px rgba(2, 6, 18, 0.28);
+}
+
+/* 字段档：bg-slate-950 系列 → 内凹深色玻璃 */
+.lg-app .bg-slate-950,
+.lg-app .bg-slate-950\/30,
+.lg-app .bg-slate-950\/40,
+.lg-app .bg-slate-950\/60,
+.lg-app .bg-slate-950\/80 {
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.22), rgba(165, 196, 255, 0.03)),
+    var(--lg-field);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: var(--lg-field-shadow);
+}
+
+/* 近实色浮层（悬浮面板等）保留遮盖力 */
+.lg-app .bg-slate-950\/95 {
+  background:
+    linear-gradient(160deg, rgba(165, 196, 255, 0.07), rgba(165, 196, 255, 0.01) 45%),
+    rgba(8, 13, 28, 0.84);
+  -webkit-backdrop-filter: blur(20px) saturate(1.7);
+  backdrop-filter: blur(20px) saturate(1.7);
+  box-shadow: var(--lg-specular), var(--lg-shadow);
+}
+
+/* 边框：border-slate-* → 发丝线 */
+.lg-app .border-slate-300,
+.lg-app .border-slate-700,
+.lg-app .border-slate-700\/60,
+.lg-app .border-slate-700\/70,
+.lg-app .border-slate-700\/80,
+.lg-app .border-slate-800,
+.lg-app .border-slate-800\/70,
+.lg-app .border-slate-800\/80,
+.lg-app .border-slate-900 {
+  border-color: var(--lg-hairline);
+}
+
+.lg-app .hover\:border-slate-600:hover {
+  border-color: rgba(165, 196, 255, 0.32);
+}
+
+.lg-app .divide-slate-800 > :not([hidden]) ~ :not([hidden]),
+.lg-app .divide-slate-800\/60 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--lg-hairline);
+}
+
+/* 主操作：bg-blue-600/500 实色 → accent 玻璃渐变（/10 等染色档走语义色面） */
+.lg-app .bg-blue-600,
+.lg-app .bg-blue-500 {
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.02) 48%, rgba(0, 0, 0, 0.10)),
+    linear-gradient(135deg, var(--lg-accent-2), var(--lg-accent));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 8px 22px rgba(53, 99, 232, 0.38);
+}
+
+.lg-app .hover\:bg-blue-500:hover {
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.04) 48%, rgba(0, 0, 0, 0.06)),
+    linear-gradient(135deg, #5b83d6, #4570e8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.14),
+    0 10px 26px rgba(53, 99, 232, 0.46);
+}
+
+/* 开关选中档同样走 accent */
+.lg-app .peer:checked ~ .peer-checked\:bg-blue-600 {
+  background-image:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.02) 48%),
+    linear-gradient(135deg, var(--lg-accent-2), var(--lg-accent));
+}
+
+/* hover:bg-slate-* → 亮一档玻璃 */
+.lg-app .hover\:bg-slate-700:hover,
+.lg-app .hover\:bg-slate-700\/80:hover,
+.lg-app .hover\:bg-slate-800:hover,
+.lg-app .hover\:bg-slate-800\/40:hover,
+.lg-app .hover\:bg-slate-800\/50:hover,
+.lg-app .hover\:bg-slate-900\/60:hover,
+.lg-app .hover\:bg-slate-900\/70:hover {
+  background:
+    linear-gradient(160deg, rgba(196, 218, 255, 0.14), rgba(196, 218, 255, 0.03) 55%),
+    rgba(148, 178, 255, 0.16);
+  -webkit-backdrop-filter: blur(12px) saturate(1.6);
+  backdrop-filter: blur(12px) saturate(1.6);
+  box-shadow: var(--lg-specular), 0 6px 18px rgba(2, 6, 18, 0.28);
+}
+
+/* 语义色面：保留原色，补磨砂与镜面高光 */
+.lg-app .bg-emerald-950,
+.lg-app .bg-emerald-950\/20,
+.lg-app .bg-emerald-950\/40,
+.lg-app .bg-emerald-900\/60,
+.lg-app .bg-emerald-600,
+.lg-app .bg-emerald-500,
+.lg-app .bg-emerald-400,
+.lg-app .bg-emerald-500\/10,
+.lg-app .bg-emerald-600\/20,
+.lg-app .bg-red-950\/40,
+.lg-app .bg-red-950\/50,
+.lg-app .bg-red-900\/50,
+.lg-app .bg-red-900\/60,
+.lg-app .bg-amber-950,
+.lg-app .bg-amber-950\/40,
+.lg-app .bg-amber-950\/60,
+.lg-app .bg-amber-600,
+.lg-app .bg-amber-400,
+.lg-app .bg-amber-500\/10,
+.lg-app .bg-amber-500\/20,
+.lg-app .bg-rose-950\/60,
+.lg-app .bg-blue-950,
+.lg-app .bg-blue-950\/30,
+.lg-app .bg-blue-950\/60,
+.lg-app .bg-blue-900\/50,
+.lg-app .bg-blue-900\/60,
+.lg-app .bg-blue-600\/10,
+.lg-app .bg-blue-600\/20,
+.lg-app .bg-blue-600\/30,
+.lg-app .bg-blue-500\/10,
+.lg-app .bg-indigo-950,
+.lg-app .bg-indigo-950\/20,
+.lg-app .bg-indigo-950\/60,
+.lg-app .bg-indigo-600\/10,
+.lg-app .bg-indigo-600\/20,
+.lg-app .bg-purple-900\/50,
+.lg-app .bg-cyan-950,
+.lg-app .bg-sky-500,
+.lg-app .hover\:bg-emerald-500:hover,
+.lg-app .hover\:bg-emerald-800:hover,
+.lg-app .hover\:bg-emerald-900:hover,
+.lg-app .hover\:bg-emerald-900\/80:hover,
+.lg-app .hover\:bg-emerald-950\/30:hover,
+.lg-app .hover\:bg-red-800:hover,
+.lg-app .hover\:bg-red-900\/40:hover,
+.lg-app .hover\:bg-rose-950\/40:hover,
+.lg-app .hover\:bg-blue-900\/80:hover,
+.lg-app .hover\:bg-blue-950\/20:hover,
+.lg-app .hover\:bg-amber-500:hover,
+.lg-app .hover\:bg-amber-500\/30:hover {
+  -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  backdrop-filter: blur(14px) saturate(1.6);
+  box-shadow: var(--lg-specular), 0 8px 22px rgba(2, 6, 18, 0.32);
+}
+
+/* 渐变面：色标改为半透明玻璃色，补磨砂与高光 */
+.lg-app .bg-gradient-to-r,
+.lg-app .bg-gradient-to-br,
+.lg-app .bg-gradient-to-b {
+  -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  backdrop-filter: blur(14px) saturate(1.6);
+  box-shadow: var(--lg-specular), var(--lg-shadow);
+}
+
+.lg-app .from-slate-900 {
+  --tw-gradient-from: rgba(23, 31, 53, 0.58) var(--tw-gradient-from-position);
+  --tw-gradient-to: rgba(23, 31, 53, 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+
+.lg-app .via-blue-950 {
+  --tw-gradient-to: rgba(23, 37, 84, 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), rgba(23, 37, 84, 0.52) var(--tw-gradient-via-position), var(--tw-gradient-to);
+}
+
+.lg-app .to-indigo-950 {
+  --tw-gradient-to: rgba(30, 27, 75, 0.55) var(--tw-gradient-to-position);
+}
+
+.lg-app .from-slate-950\/90 {
+  --tw-gradient-from: rgba(8, 13, 28, 0.72) var(--tw-gradient-from-position);
+  --tw-gradient-to: rgba(8, 13, 28, 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+
+.lg-app .to-blue-950\/30 {
+  --tw-gradient-to: rgba(23, 37, 84, 0.30) var(--tw-gradient-to-position);
+}
+
+.lg-app .from-red-950\/60 {
+  --tw-gradient-from: rgba(69, 10, 10, 0.55) var(--tw-gradient-from-position);
+  --tw-gradient-to: rgba(69, 10, 10, 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+
+.lg-app .to-red-900\/40 {
+  --tw-gradient-to: rgba(127, 29, 29, 0.38) var(--tw-gradient-to-position);
+}
+
+.lg-app .from-blue-600 {
+  --tw-gradient-from: var(--lg-accent-2) var(--tw-gradient-from-position);
+  --tw-gradient-to: rgba(74, 114, 201, 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+
+.lg-app .via-indigo-600 {
+  --tw-gradient-to: rgba(53, 99, 232, 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--lg-accent) var(--tw-gradient-via-position), var(--tw-gradient-to);
+}
+
+.lg-app .to-indigo-600 {
+  --tw-gradient-to: var(--lg-accent) var(--tw-gradient-to-position);
+}
+
+.lg-app .hover\:from-blue-500:hover {
+  --tw-gradient-from: #5b83d6 var(--tw-gradient-from-position);
+  --tw-gradient-to: rgba(91, 131, 214, 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+
+.lg-app .hover\:to-indigo-500:hover {
+  --tw-gradient-to: #4570e8 var(--tw-gradient-to-position);
+}
+
+.lg-app .hover\:to-indigo-400:hover {
+  --tw-gradient-to: #5b83d6 var(--tw-gradient-to-position);
+}
+
+/* ---------- 控件 ---------- */
+
+.lg-app button {
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    color 0.18s ease,
+    opacity 0.18s ease,
+    transform 0.14s ease;
+}
+
+/* 玻璃按钮的按压形变由引擎的 scale 驱动，不叠加 CSS 缩放 */
+.lg-app button:not([data-glass-host]):active {
+  transform: scale(0.985);
+}
+
+.lg-app button:focus-visible,
+.lg-app a:focus-visible,
+.lg-app [role="tab"]:focus-visible,
+.lg-app [role="radio"]:focus-visible {
+  outline: 2px solid rgba(91, 131, 214, 0.9);
+  outline-offset: 2px;
+}
+
+/* 玻璃字段：文本类输入 / select / textarea */
+.lg-app input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]),
+.lg-app select,
+.lg-app textarea {
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.22), rgba(165, 196, 255, 0.03)),
+    var(--lg-field);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  border-color: var(--lg-hairline);
+  box-shadow: var(--lg-field-shadow);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.lg-app input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]):focus,
+.lg-app select:focus,
+.lg-app textarea:focus {
+  outline: none;
+  border-color: rgba(91, 131, 214, 0.75);
+  box-shadow:
+    var(--lg-field-shadow),
+    0 0 0 3px rgba(53, 99, 232, 0.30),
+    0 0 18px rgba(53, 99, 232, 0.22);
+}
+
+.lg-app input::placeholder,
+.lg-app textarea::placeholder {
+  color: rgba(148, 178, 255, 0.45);
+}
+
+.lg-app select option {
+  background-color: #0b1226;
+  color: var(--lg-ink);
+}
+
+.lg-app input[type="checkbox"],
+.lg-app input[type="radio"] {
+  accent-color: var(--lg-accent);
+}
+
+/* date/time 原生图标反色为浅色 */
+.lg-app input[type="date"]::-webkit-calendar-picker-indicator,
+.lg-app input[type="time"]::-webkit-calendar-picker-indicator,
+.lg-app input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  opacity: 0.75;
+  cursor: pointer;
+}
+
+/* range：玻璃轨道 + accent 拨钮 */
+.lg-app input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 22px;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.lg-app input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.30), rgba(165, 196, 255, 0.06)),
+    rgba(148, 178, 255, 0.16);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(165, 196, 255, 0.12);
+}
+
+.lg-app input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 999px;
+  border: 1px solid rgba(196, 218, 255, 0.55);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.02) 50%),
+    linear-gradient(135deg, var(--lg-accent-2), var(--lg-accent));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 4px 12px rgba(53, 99, 232, 0.45);
+}
+
+.lg-app input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.30), rgba(165, 196, 255, 0.06)),
+    rgba(148, 178, 255, 0.16);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(165, 196, 255, 0.12);
+}
+
+.lg-app input[type="range"]::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--lg-accent-2), var(--lg-accent));
+}
+
+.lg-app input[type="range"]::-moz-range-thumb {
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  border: 1px solid rgba(196, 218, 255, 0.55);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.02) 50%),
+    linear-gradient(135deg, var(--lg-accent-2), var(--lg-accent));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 4px 12px rgba(53, 99, 232, 0.45);
+}
+
+.lg-app input[type="range"]:focus-visible {
+  outline: 2px solid rgba(91, 131, 214, 0.9);
+  outline-offset: 2px;
+}
+
+/* 表格：表头玻璃（sticky 时遮盖滚动行）、行 hover 微亮 */
+.lg-app thead[class*="bg-slate-"] {
+  background:
+    linear-gradient(180deg, rgba(165, 196, 255, 0.08), rgba(165, 196, 255, 0.01)),
+    rgba(13, 20, 40, 0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  backdrop-filter: blur(18px) saturate(1.7);
+  box-shadow: inset 0 -1px 0 var(--lg-hairline);
+}
+
+.lg-app tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.lg-app tbody tr:hover {
+  background-color: rgba(148, 178, 255, 0.06);
+}
+
+/* tr 上 backdrop-filter / box-shadow 渲染不可靠，材质层在此退让 */
+.lg-app tr[class*="bg-"],
+.lg-app tr[class*="hover:bg-"]:hover {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+/* 全屏遮罩：强磨砂压暗背景 */
+.lg-app .fixed.inset-0 {
+  background: rgba(5, 9, 20, 0.55);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: none;
+}
+
+/* 细蓝调滚动条 */
+.lg-app ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.lg-app ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.lg-app ::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  background-color: rgba(120, 155, 230, 0.38);
+}
+
+.lg-app ::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(120, 155, 230, 0.58);
+}
+
+/* pulse-slow（原 index.html 内联样式移入） */
+@keyframes pulse-slow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 /* 刘海屏/底部手势条安全区（需配合 viewport-fit=cover） */
@@ -40,3 +584,85 @@ body {
     font-size: 12px !important;
   }
 }
+
+/* ---------- 降级 ---------- */
+
+/* 减少透明度：材质转实色，关氛围层与磨砂 */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --lg-surface: #131c33;
+    --lg-control: #1b2745;
+    --lg-field: #0a1122;
+  }
+
+  body::before {
+    display: none;
+  }
+
+  .lg-app *,
+  .lg-app .fixed.inset-0 {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .lg-app .bg-slate-900\/30,
+  .lg-app .bg-slate-900\/40,
+  .lg-app .bg-slate-900\/50,
+  .lg-app .bg-slate-900\/60 {
+    background: #101830;
+  }
+
+  .lg-app .bg-slate-950\/95 {
+    background: #0a1122;
+  }
+
+  .lg-app .fixed.inset-0 {
+    background: rgba(5, 9, 20, 0.88);
+  }
+}
+
+/* 减少动态：关动画与过渡 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .lg-app button:not([data-glass-host]):active {
+    transform: none;
+  }
+}
+
+/* 打印：白底黑字，去玻璃 */
+@media print {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  body::before {
+    display: none !important;
+  }
+
+  .lg-app *,
+  .lg-app .fixed.inset-0 {
+    background: transparent !important;
+    background-image: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+    color: #000 !important;
+    border-color: #cbd5e1 !important;
+    text-shadow: none !important;
+  }
+}
+
+/* 占位字对比度（深色玻璃字段） */
+.lg-app input::placeholder, .lg-app textarea::placeholder { color: rgba(175, 198, 238, 0.58); }

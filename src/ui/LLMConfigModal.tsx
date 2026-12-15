@@ -1,25 +1,26 @@
 import React, { useEffect, useState } from 'react';
 import { LLMConfig, HeaderItem } from '../services/llmTypes';
+import { PrimaryButton } from './glass';
 import { LLM_PRESETS, testLLMConnection, saveLLMConfig, fixIncompleteApiUrl } from '../services/llmService';
-import { 
-  X, 
-  Key, 
-  Globe, 
-  Cpu, 
-  Sliders, 
-  Plus, 
-  Trash2, 
-  CheckCircle2, 
-  AlertCircle, 
-  Loader2, 
-  Save, 
-  Sparkles, 
-  Eye, 
-  EyeOff,
-  HelpCircle,
-  Server,
-  Wand2
-} from 'lucide-react';
+import {
+  X,
+  Key,
+  Globe,
+  Cpu,
+  Sliders,
+  Plus,
+  Trash as Trash2,
+  CheckCircle as CheckCircle2,
+  WarningCircle as AlertCircle,
+  CircleNotch as Loader2,
+  FloppyDisk as Save,
+  Sparkle as Sparkles,
+  Eye,
+  EyeSlash as EyeOff,
+  Question as HelpCircle,
+  HardDrives as Server,
+  MagicWand as Wand2
+} from '@phosphor-icons/react';
 
 interface LLMConfigModalProps {
   isOpen: boolean;
@@ -563,14 +564,10 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
             >
               取消
             </button>
-            <button
-              type="button"
-              onClick={handleSave}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold shadow-lg shadow-blue-600/30 transition"
-            >
+            <PrimaryButton type="button" onClick={handleSave} className="flex-1 sm:flex-none font-semibold">
               <Save className="w-3.5 h-3.5" />
               保存并生效
-            </button>
+            </PrimaryButton>
           </div>
         </div>
 

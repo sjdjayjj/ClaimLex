@@ -1,6 +1,14 @@
 import React, { useState } from 'react';
-import { Lock, Loader2, AlertCircle, Scale, ShieldCheck } from 'lucide-react';
+import {
+  Lock,
+  CircleNotch as Loader2,
+  WarningCircle as AlertCircle,
+  Scales as Scale,
+  ShieldCheck
+} from '@phosphor-icons/react';
 import { login, ClaimlexSession } from '../services/authService';
+import { Panel, PrimaryButton } from './glass';
+import { GlassInput } from '../components/liquid-glass';
 
 interface LoginGateProps {
   onLogin: (session: ClaimlexSession) => void;
@@ -31,7 +39,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({ onLogin }) => {
   };
 
   return (
-    <div className="min-h-[100dvh] flex items-start sm:items-center justify-center p-4 py-8 sm:py-4 bg-slate-950 relative overflow-x-hidden">
+    <div className="lg-root min-h-[100dvh] flex items-start sm:items-center justify-center p-4 py-8 sm:py-4 relative overflow-x-hidden">
       {/* 背景光斑 */}
       <div className="absolute -top-32 -right-32 w-[28rem] h-[28rem] bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -bottom-32 -left-32 w-[28rem] h-[28rem] bg-indigo-600/10 rounded-full blur-3xl pointer-events-none" />
@@ -50,22 +58,23 @@ export const LoginGate: React.FC<LoginGateProps> = ({ onLogin }) => {
           </p>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className="bg-slate-900 border border-slate-700/70 rounded-2xl shadow-2xl p-6 sm:p-8 space-y-5 text-slate-100"
-        >
+        <Panel className="p-6 sm:p-8">
+        <form onSubmit={handleSubmit} className="space-y-5 text-slate-100">
           <div>
             <label htmlFor="login-username" className="block text-xs font-medium text-slate-300 mb-1.5">
               用户名
             </label>
-            <input
+            <GlassInput
               id="login-username"
               type="text"
               autoComplete="username"
+              size="lg"
+              tint={0.55}
+              clearable={false}
               value={username}
               onChange={e => setUsername(e.target.value)}
               placeholder="请输入用户名"
-              className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500"
+              className="w-full"
             />
           </div>
 
@@ -73,14 +82,17 @@ export const LoginGate: React.FC<LoginGateProps> = ({ onLogin }) => {
             <label htmlFor="login-password" className="block text-xs font-medium text-slate-300 mb-1.5">
               密码
             </label>
-            <input
+            <GlassInput
               id="login-password"
               type="password"
               autoComplete="current-password"
+              size="lg"
+              tint={0.55}
+              clearable={false}
               value={password}
               onChange={e => setPassword(e.target.value)}
               placeholder="请输入密码"
-              className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-lg text-white text-sm focus:outline-none focus:border-blue-500"
+              className="w-full"
             />
           </div>
 
@@ -91,11 +103,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({ onLogin }) => {
             </div>
           )}
 
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full flex items-center justify-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white rounded-xl text-sm font-semibold shadow-lg shadow-blue-600/30 transition"
-          >
+          <PrimaryButton type="submit" size="lg" disabled={isSubmitting} className="w-full font-semibold">
             {isSubmitting ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -107,12 +115,13 @@ export const LoginGate: React.FC<LoginGateProps> = ({ onLogin }) => {
                 登录系统
               </>
             )}
-          </button>
+          </PrimaryButton>
 
           <p className="text-[11px] text-slate-500 text-center leading-relaxed">
             本系统仅供授权人员使用，所有上传文书仅用于债权清算测算
           </p>
         </form>
+        </Panel>
       </div>
     </div>
   );

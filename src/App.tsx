@@ -10,14 +10,14 @@ export default function App() {
   // 未登录：仅渲染登录门，不加载任何业务内容
   if (!session) {
     return (
-      <div className="min-h-[100dvh] pb-safe bg-slate-950 text-slate-100">
+      <div className="lg-app lg-root min-h-[100dvh] pb-safe text-slate-100">
         <LoginGate onLogin={setSession} />
       </div>
     );
   }
 
   return (
-    <div className="min-h-[100dvh] pb-safe bg-slate-950 text-slate-100">
+    <div className="lg-app lg-root min-h-[100dvh] pb-safe text-slate-100">
       <AgentUI
         sessionUsername={session.username}
         onLogout={() => {

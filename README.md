@@ -71,7 +71,7 @@ ClaimLex 系统架构
 │   └── 法庭质证级“法院蓝”制式 Excel 导出，含《执行款分配与结清确认表》独立 Sheet (exportUtil.ts)
 │
 ├── 4. 交互看板与网络中继层 (ui/ & vite.config.ts)
-│   ├── React 18 + TypeScript + TailwindCSS 现代化暗色控制台 (AgentUI.tsx)
+│   ├── React 19 + TypeScript + TailwindCSS Liquid Glass 玻璃控制台 (AgentUI.tsx)
 │   ├── 大模型配置与连通性测试交互弹窗 (LLMConfigModal.tsx)
 │   └── Vite 本地 HTTP CONNECT 代理中间件 (彻底消除浏览器 CORS 跨域拦截)
 │
