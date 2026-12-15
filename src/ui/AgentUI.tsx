@@ -7,6 +7,7 @@ import { cleanDocumentText } from '../parser/textCleaner';
 import { exportToExcel } from '../core/exportUtil';
 import { LLMConfigModal } from './LLMConfigModal';
 import { Panel, Tabs, PrimaryButton } from './glass';
+import { GlassDatePicker } from './GlassDatePicker';
 import { GlassInput } from '../components/liquid-glass';
 import { LLMConfig, ParsedAnalysisResult, BatchCaseClient } from '../services/llmTypes';
 import { loadLLMConfig, analyzeJudgmentWithLLM } from '../services/llmService';
@@ -52,7 +53,8 @@ import {
   Trash as Trash2,
   PlusCircle,
   CreditCard,
-  SignOut as LogOut
+  SignOut as LogOut,
+  X
 } from '@phosphor-icons/react';
 
 const SAMPLE_JUDGMENT = `【民事判决书摘录（广东省高级人民法院典型金融借贷案例）】
@@ -1029,7 +1031,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-300 border border-blue-500/30">
                   <Bot className="w-3.5 h-3.5" /> 真实 LLM 语义要素提取
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> 司法级 0 误差清算中枢
                 </span>
               </div>
@@ -1069,7 +1071,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
 
               <button
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700/60 shadow-lg transition-all"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 border border-slate-700/60 shadow-lg transition-all"
               >
                 <Printer className="w-4 h-4 text-slate-400" /> 打印底稿
               </button>
@@ -1077,7 +1079,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
               {onLogout && (
                 <button
                   onClick={onLogout}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-800/80 hover:bg-red-900/40 hover:border-red-800/60 text-slate-200 border border-slate-700/60 shadow-lg transition-all"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap bg-slate-800/80 hover:bg-red-900/40 hover:border-red-800/60 text-slate-200 border border-slate-700/60 shadow-lg transition-all"
                   title={sessionUsername ? `当前用户：${sessionUsername}，点击退出登录` : '退出登录'}
                 >
                   <LogOut className="w-4 h-4 text-slate-400" />
@@ -1121,9 +1123,10 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
               </button>
               <button
                 onClick={() => setErrorMessage(null)}
-                className="text-red-400 hover:text-red-200 p-1"
+                className="text-red-400 hover:text-red-200 p-1 rounded-lg hover:bg-red-900/40 transition"
+                aria-label="关闭提示"
               >
-                ✕
+                <X className="w-4 h-4" />
               </button>
             </div>
           </div>
@@ -1772,24 +1775,22 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                       <span className="text-[11px] text-slate-500">修改任意参数，清算底稿即刻自动刷新</span>
                     </div>
 
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 bg-slate-950/40 p-3.5 rounded-xl border border-slate-800/80">
+                    <div className="lg-param-grid grid grid-cols-2 md:grid-cols-4 md:[grid-auto-flow:dense] gap-3 bg-slate-950/40 p-3.5 rounded-xl border border-slate-800/80">
                       <div className="space-y-1">
                         <label className="block text-[11px] font-semibold text-slate-400">债权基准日</label>
-                        <input
-                          type="date"
+                        <GlassDatePicker
                           value={params.baseDate}
-                          onChange={(e) => handleParamChange('baseDate', e.target.value)}
-                          className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono"
+                          onChange={(v) => handleParamChange('baseDate', v)}
+                          ariaLabel="债权基准日"
                         />
                       </div>
 
                       <div className="space-y-1">
                         <label className="block text-[11px] font-semibold text-slate-400">测算截止日</label>
-                        <input
-                          type="date"
+                        <GlassDatePicker
                           value={params.endDate}
-                          onChange={(e) => handleParamChange('endDate', e.target.value)}
-                          className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono"
+                          onChange={(v) => handleParamChange('endDate', v)}
+                          ariaLabel="测算截止日"
                         />
                       </div>
 
@@ -1802,7 +1803,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                           inputMode="decimal"
                           autoComplete="off"
                           onChange={(e) => handleParamChange('principal', parseFloat(e.target.value) || 0)}
-                          className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono"
+                          className="lg-field font-mono"
                         />
                       </div>
 
@@ -1818,7 +1819,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                           inputMode="decimal"
                           autoComplete="off"
                           onChange={(e) => handleParamChange('litigationFee', parseFloat(e.target.value) || 0)}
-                          className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono"
+                          className="lg-field font-mono"
                           placeholder="0.00"
                         />
                       </div>
@@ -1835,7 +1836,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                           inputMode="decimal"
                           autoComplete="off"
                           onChange={(e) => handleParamChange('preservationFee', parseFloat(e.target.value) || 0)}
-                          className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono"
+                          className="lg-field font-mono"
                           placeholder="0.00"
                         />
                       </div>
@@ -1849,7 +1850,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                           inputMode="decimal"
                           autoComplete="off"
                           onChange={(e) => handleParamChange('baseInterest', parseFloat(e.target.value) || 0)}
-                          className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono"
+                          className="lg-field font-mono"
                         />
                       </div>
 
@@ -1862,7 +1863,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                           inputMode="decimal"
                           autoComplete="off"
                           onChange={(e) => handleParamChange('basePenalty', parseFloat(e.target.value) || 0)}
-                          className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono"
+                          className="lg-field font-mono"
                         />
                       </div>
 
@@ -1874,7 +1875,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                         <select
                           value={params.deductionStrategy || 'LEGAL_EXPENSE_FIRST'}
                           onChange={(e) => handleParamChange('deductionStrategy', e.target.value as any)}
-                          className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-medium focus:border-blue-500"
+                          className="lg-field font-medium"
                         >
                           <option value="LEGAL_EXPENSE_FIRST">
                             选项 1：法定清偿顺序（民法典561条: 费用 → 欠息罚息 → 本金 → 迟延金）【推荐】
@@ -1890,7 +1891,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                         <select
                           value={params.rateMode}
                           onChange={(e) => handleParamChange('rateMode', e.target.value as any)}
-                          className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white"
+                          className="lg-field"
                         >
                           <option value="LPR">LPR 浮动利率</option>
                           <option value="BENCHMARK">人民银行基准利率</option>
@@ -1905,7 +1906,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                             <select
                               value={params.lprTerm}
                               onChange={(e) => handleParamChange('lprTerm', e.target.value as any)}
-                              className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white"
+                              className="lg-field"
                             >
                               <option value="5Y">5年期以上</option>
                               <option value="1Y">1年期</option>
@@ -1919,7 +1920,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                               inputMode="numeric"
                               autoComplete="off"
                               onChange={(e) => handleParamChange('lprBp', parseFloat(e.target.value) || 0)}
-                              className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono"
+                              className="lg-field font-mono"
                             />
                           </div>
                         </>
@@ -1940,7 +1941,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                             inputMode="decimal"
                             autoComplete="off"
                             onChange={(e) => handleParamChange('fixedRate', parseFloat(e.target.value) || 0)}
-                            className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono"
+                            className="lg-field font-mono"
                           />
                         </div>
                       )}
@@ -1954,7 +1955,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                           inputMode="decimal"
                           autoComplete="off"
                           onChange={(e) => handleParamChange('penaltyMultiple', parseFloat(e.target.value) || 1.5)}
-                          className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono"
+                          className="lg-field font-mono"
                         />
                       </div>
 
@@ -1963,7 +1964,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                         <select
                           value={params.compoundMode}
                           onChange={(e) => handleParamChange('compoundMode', e.target.value as any)}
-                          className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white"
+                          className="lg-field"
                         >
                           <option value="INT_AND_PENALTY">对利息与罚息均计收复利</option>
                           <option value="INT_ONLY">仅对正常利息计复利</option>
@@ -1979,7 +1980,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                         <select
                           value={params.dayCountConvention || 'ACT_360'}
                           onChange={(e) => handleParamChange('dayCountConvention', e.target.value as any)}
-                          className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-amber-300 font-medium focus:border-blue-500"
+                          className="lg-field lg-field-amber font-medium"
                         >
                           <option value="30_360">30/360（每月按30天/年360天）</option>
                           <option value="ACT_360">实际天数/360（ACT/360，法定公历实际天数）</option>
@@ -2014,7 +2015,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                               handleParamChange('delayBaseMode', 'PRINCIPAL_ONLY');
                             }
                           }}
-                          className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-amber-300 font-medium focus:border-blue-500"
+                          className="lg-field lg-field-amber font-medium"
                         >
                           <option value="YES_PRINCIPAL">计收 (日万分之1.75，仅本金为基数)</option>
                           <option value="YES_ALL">计收 (日万分之1.75，本金+诉讼保全费，严格法释8号)</option>
@@ -2027,11 +2028,12 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                           <span>履行期届满日</span>
                           <span className="text-[10px] text-amber-400 font-normal">需手工录入</span>
                         </label>
-                        <input
-                          type="date"
+                        <GlassDatePicker
                           value={params.executionDueDate || ''}
-                          onChange={(e) => handleParamChange('executionDueDate', e.target.value)}
-                          className="w-full text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-amber-300 font-mono focus:border-amber-500"
+                          onChange={(v) => handleParamChange('executionDueDate', v)}
+                          tone="amber"
+                          clearable
+                          ariaLabel="履行期届满日"
                           title="生效文书确定的履行期届满之日，加倍迟延履行金自该日起算"
                         />
                       </div>
@@ -2592,19 +2594,19 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                   URL.revokeObjectURL(url);
                 }}
                 title="将当前原始流日志导出为 txt 文件，便于排查"
-                className="px-2 py-1 text-[10px] rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition"
+                className="px-2 py-1 text-[10px] rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition"
               >
                 导出
               </button>
               <button
                 onClick={() => { apiLogRef.current = ''; apiSectionFlagsRef.current = { reasoning: false, content: false }; setApiLog(''); }}
-                className="px-2 py-1 text-[10px] rounded-md bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-700 transition"
+                className="px-2 py-1 text-[10px] rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-700 transition"
               >
                 清空
               </button>
               <button
                 onClick={() => setShowApiPanel(false)}
-                className="px-2 py-1 text-[10px] rounded-md bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-700 transition"
+                className="px-2 py-1 text-[10px] rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-700 transition"
               >
                 ✕
               </button>

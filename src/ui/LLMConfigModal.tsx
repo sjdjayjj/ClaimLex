@@ -231,7 +231,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                 value={config.apiUrl}
                 onChange={e => setConfig({ ...config, apiUrl: e.target.value })}
                 placeholder="https://api.deepseek.com/chat/completions"
-                className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white font-mono text-xs focus:outline-none focus:border-blue-500"
+                className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-[10px] text-white font-mono text-xs focus:outline-none focus:border-blue-500"
               />
 
               {/* 智能 URL 补全提示 */}
@@ -244,7 +244,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                   <button
                     type="button"
                     onClick={applyUrlFix}
-                    className="shrink-0 px-2.5 py-1 bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold rounded text-[11px] transition shadow"
+                    className="shrink-0 px-2.5 py-1 bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold rounded-lg text-[11px] transition shadow"
                   >
                     一键更正
                   </button>
@@ -267,7 +267,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                 value={config.model}
                 onChange={e => setConfig({ ...config, model: e.target.value })}
                 placeholder="例如 deepseek-flash、qwen-plus、moonshot-v1-32k 等"
-                className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white font-mono text-xs focus:outline-none focus:border-blue-500"
+                className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-[10px] text-white font-mono text-xs focus:outline-none focus:border-blue-500"
               />
               <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
                 <span className="text-slate-500">常用/最新模型快速填充:</span>
@@ -282,7 +282,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                     key={mName}
                     type="button"
                     onClick={() => setConfig({ ...config, model: mName })}
-                    className={`px-2 py-0.5 rounded font-mono border transition ${
+                    className={`px-2 py-0.5 rounded-lg font-mono border transition ${
                       config.model === mName
                         ? 'bg-blue-600/30 border-blue-500 text-blue-300 font-semibold'
                         : 'bg-slate-800/80 border-slate-700 text-slate-400 hover:text-slate-200 hover:bg-slate-700'
@@ -310,7 +310,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                   value={config.apiKey}
                   onChange={e => setConfig({ ...config, apiKey: e.target.value })}
                   placeholder="sk-..."
-                  className="w-full pl-3.5 pr-10 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white font-mono text-xs focus:outline-none focus:border-blue-500"
+                  className="w-full pl-3.5 pr-10 py-2.5 bg-slate-900 border border-slate-700 rounded-[10px] text-white font-mono text-xs focus:outline-none focus:border-blue-500"
                 />
                 <button
                   type="button"
@@ -560,7 +560,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 sm:flex-none px-4 py-2 text-slate-400 hover:text-white text-xs transition"
+              className="flex-1 sm:flex-none px-4 py-2 rounded-xl border border-slate-700/60 bg-slate-800/60 hover:bg-slate-700/80 text-slate-300 hover:text-white text-xs font-medium transition"
             >
               取消
             </button>
