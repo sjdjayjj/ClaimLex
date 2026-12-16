@@ -8,6 +8,7 @@ const LLMConfigModal = React.lazy(() =>
   import('./LLMConfigModal').then((m) => ({ default: m.LLMConfigModal })),
 );
 import { Panel, Tabs, PrimaryButton } from './glass';
+import { ThemeToggle } from './theme';
 import { GlassDatePicker } from './GlassDatePicker';
 import { GlassSelect } from './GlassSelect';
 import { GlassInput } from '../components/liquid-glass';
@@ -1048,6 +1049,8 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
 
             {/* 顶栏操作区：配置模型与打印 */}
             <div className="flex flex-wrap items-center gap-2 sm:gap-3 self-stretch lg:self-auto shrink-0 justify-start lg:justify-end">
+              {/* 深浅主题切换（system/light/dark 三态，同 GlucoFit） */}
+              <ThemeToggle />
               {/* 大模型配置入口按钮 */}
               <button
                 onClick={() => setIsConfigOpen(true)}

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useIsDark } from './theme';
 import {
   GlassButton,
   GlassCard,
@@ -11,7 +12,7 @@ import {
 
 /**
  * ClaimLex Liquid Glass 包装层：把上游玻璃组件的默认参数
- * 固定为本项目设计系统（深色单主题，accent #3563e8），
+ * 固定为本项目设计系统（深浅双主题统一磨砂，accent #3563e8），
  * 业务代码只用 Panel / PrimaryButton / GhostButton / Tabs。
  */
 
@@ -34,11 +35,16 @@ export function Panel({
   ...rest
 }: PanelProps) {
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : 'rounded-3xl';
+  const dark = useIsDark();
+  // 双主题 optics：深色蓝调磨砂 / 浅色近白磨砂，边缘线随主题反转
+  const themeOptics = dark
+    ? { saturation: 1.15, tintColor: '#1b2a4d', borderColor: '#c4daff', borderAlpha: 0.55, outlineColor: '#a5c4ff', outlineAlpha: 0.28 }
+    : { saturation: 1.05, tintColor: '#ffffff', borderColor: '#ffffff', borderAlpha: 0.85, outlineColor: '#7d9cc9', outlineAlpha: 0.35 };
   return (
     <GlassCard
-      tint={tint}
+      tint={dark ? tint : Math.max(tint, 0.42)}
       blur={blur}
-      optics={{ saturation: 1.15, tintColor: '#1b2a4d', borderColor: '#c4daff', borderAlpha: 0.55, outlineColor: '#a5c4ff', outlineAlpha: 0.28, ...optics }}
+      optics={{ ...themeOptics, ...optics }}
       className={`lg-panel ${corners} border border-white/20 bg-[#17223c] text-slate-100 shadow-[0_24px_60px_rgba(2,6,18,0.5)] ${className}`}
       {...rest}
     >

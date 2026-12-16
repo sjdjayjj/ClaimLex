@@ -1009,3 +1009,285 @@ html, body {
   backdrop-filter: none;
   background: var(--lg-surface);
 }
+
+/* ============================================================
+   浅色主题（2026-12-16，参考 GlucoFit 深浅切换）
+   同一磨砂色系浅色版：底 < 低面板 < 面板 < 浮层，字段近白内凹，
+   控件蓝灰一档；业务 slate/语义类名不变，本层重映射文字与语义面。
+   纯色磨砂、零实时 backdrop-filter、零渐变背景原则不变。
+   ============================================================ */
+
+html.light {
+  color-scheme: light;
+  scrollbar-color: rgba(70, 105, 175, 0.45) transparent;
+  --lg-ink: #16233c;
+  --lg-bg: #e6ebf3;
+  --lg-field: #ffffff;
+  --lg-surface-low: #eef2f8;
+  --lg-surface: #f7f9fc;
+  --lg-pop: #ffffff;
+  --lg-control: #dde6f2;
+  --lg-control-hover: #ccdaf0;
+  --lg-hairline: rgba(38, 64, 110, 0.16);
+  --lg-specular:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(38, 64, 110, 0.05),
+    inset 1px 0 0 rgba(255, 255, 255, 0.5),
+    inset -1px 0 0 rgba(255, 255, 255, 0.5);
+  --lg-shadow:
+    0 18px 44px rgba(30, 50, 90, 0.14),
+    0 4px 14px rgba(30, 50, 90, 0.10);
+  --lg-field-shadow:
+    inset 0 2px 6px rgba(30, 50, 90, 0.10),
+    inset 0 1px 0 rgba(30, 50, 90, 0.06),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.8);
+}
+
+html.light ::selection {
+  background: rgba(53, 99, 232, 0.28);
+  color: #10224d;
+}
+
+/* ---------- 文字重映射 ---------- */
+html.light .lg-app .text-slate-100 { color: #16233c; }
+html.light .lg-app .text-slate-200 { color: #223354; }
+html.light .lg-app .text-slate-300 { color: #33466b; }
+html.light .lg-app .text-slate-400 { color: #51648a; }
+html.light .lg-app .text-slate-500,
+html.light .lg-app .text-slate-500\/70 { color: #68799c; }
+html.light .lg-app .text-white { color: #16233c; }
+html.light .lg-app .hover\:text-white:hover { color: #0e1a30; }
+html.light .lg-app .placeholder-slate-500::placeholder { color: #8494b3; }
+
+/* 实色 accent/语义面上的白字保留 */
+html.light .lg-app .bg-blue-600.text-white,
+html.light .lg-app .bg-blue-500.text-white,
+html.light .lg-app .bg-emerald-600.text-white,
+html.light .lg-app .bg-emerald-500.text-white,
+html.light .lg-app .from-blue-600.text-white,
+html.light .lg-app .bg-red-900\/60.text-white,
+html.light .lg-app .lg-primary-glass,
+html.light .lg-app .lg-primary-glass .text-white,
+html.light .lg-app .lg-primary-glass .text-amber-300 { color: #fff; }
+
+/* 语义文字：深色档（300/400）→ 浅底可读档（600/700） */
+html.light .lg-app .text-emerald-200,
+html.light .lg-app .text-emerald-300,
+html.light .lg-app .text-emerald-400,
+html.light .lg-app .text-emerald-400\/80 { color: #047857; }
+html.light .lg-app .text-blue-200,
+html.light .lg-app .text-blue-200\/90,
+html.light .lg-app .text-blue-300,
+html.light .lg-app .text-blue-300\/80,
+html.light .lg-app .text-blue-400,
+html.light .lg-app .text-blue-400\/90 { color: #1d4ed8; }
+html.light .lg-app .text-amber-200,
+html.light .lg-app .text-amber-300,
+html.light .lg-app .text-amber-300\/80,
+html.light .lg-app .text-amber-300\/90,
+html.light .lg-app .text-amber-400,
+html.light .lg-app .text-amber-400\/90 { color: #b45309; }
+html.light .lg-app .text-red-200,
+html.light .lg-app .text-red-300,
+html.light .lg-app .text-red-300\/80,
+html.light .lg-app .text-red-400 { color: #b91c1c; }
+html.light .lg-app .text-indigo-300,
+html.light .lg-app .text-indigo-400 { color: #4338ca; }
+html.light .lg-app .text-purple-300,
+html.light .lg-app .text-purple-400 { color: #7e22ce; }
+html.light .lg-app .text-cyan-200,
+html.light .lg-app .text-cyan-400 { color: #0e7490; }
+html.light .lg-app .text-rose-300,
+html.light .lg-app .text-rose-400 { color: #be123c; }
+html.light .lg-app .text-yellow-400 { color: #a16207; }
+
+/* ---------- 语义色面：深色染色面 → 浅色染色面 ---------- */
+html.light .lg-app .bg-emerald-950,
+html.light .lg-app .bg-emerald-950\/20,
+html.light .lg-app .bg-emerald-950\/30,
+html.light .lg-app .bg-emerald-950\/40,
+html.light .lg-app .bg-emerald-900,
+html.light .lg-app .bg-emerald-900\/60,
+html.light .lg-app .bg-emerald-900\/80,
+html.light .lg-app .bg-emerald-800 { background-color: #d9f2e4; }
+html.light .lg-app .bg-red-950\/40,
+html.light .lg-app .bg-red-950\/50,
+html.light .lg-app .bg-red-900\/40,
+html.light .lg-app .bg-red-900\/50,
+html.light .lg-app .bg-red-900\/60 { background-color: #fbe3e3; }
+html.light .lg-app .bg-red-900\/60.text-white { background-color: #b91c1c; }
+html.light .lg-app .hover\:bg-red-800:hover { background-color: #991b1b; }
+html.light .lg-app .hover\:bg-red-900\/40:hover { background-color: #f6cfcf; }
+html.light .lg-app .bg-amber-950,
+html.light .lg-app .bg-amber-950\/40,
+html.light .lg-app .bg-amber-950\/60 { background-color: #fdf0d3; }
+html.light .lg-app .bg-blue-950,
+html.light .lg-app .bg-blue-950\/20,
+html.light .lg-app .bg-blue-950\/30,
+html.light .lg-app .bg-blue-950\/60,
+html.light .lg-app .bg-blue-900\/50,
+html.light .lg-app .bg-blue-900\/60,
+html.light .lg-app .bg-blue-900\/80 { background-color: #dde8fd; }
+html.light .lg-app .bg-indigo-950,
+html.light .lg-app .bg-indigo-950\/20,
+html.light .lg-app .bg-indigo-950\/60 { background-color: #e0e4fb; }
+html.light .lg-app .bg-purple-900\/50 { background-color: #efe3fb; }
+html.light .lg-app .bg-cyan-950 { background-color: #d9f0f7; }
+html.light .lg-app .bg-rose-950\/40,
+html.light .lg-app .bg-rose-950\/60 { background-color: #fbe0e6; }
+html.light .lg-app .bg-neutral-900\/70 { background-color: rgba(30, 45, 75, 0.55); }
+html.light .lg-app .bg-neutral-700 { background-color: #c3d0e4; }
+html.light .lg-app .from-red-950\/60 { background-color: #fbe3e3; }
+html.light .lg-app .hover\:bg-emerald-800:hover,
+html.light .lg-app .hover\:bg-emerald-900:hover,
+html.light .lg-app .hover\:bg-emerald-900\/80:hover,
+html.light .lg-app .hover\:bg-emerald-950\/30:hover { background-color: #c2ead2; }
+html.light .lg-app .hover\:bg-blue-900\/80:hover,
+html.light .lg-app .hover\:bg-blue-950\/20:hover { background-color: #c9dbfc; }
+html.light .lg-app .hover\:bg-rose-950\/40:hover { background-color: #f6ccd6; }
+
+/* 语义边框：深色档 → 浅底可见档 */
+html.light .lg-app .border-emerald-500\/20,
+html.light .lg-app .border-emerald-500\/30,
+html.light .lg-app .border-emerald-600\/60,
+html.light .lg-app .border-emerald-700\/60,
+html.light .lg-app .border-emerald-800,
+html.light .lg-app .border-emerald-800\/60 { border-color: rgba(4, 120, 87, 0.4); }
+html.light .lg-app .border-red-700\/50,
+html.light .lg-app .border-red-700\/60,
+html.light .lg-app .border-red-800\/60,
+html.light .lg-app .border-red-800\/80 { border-color: rgba(185, 28, 28, 0.4); }
+html.light .lg-app .border-amber-500\/30,
+html.light .lg-app .border-amber-500\/50,
+html.light .lg-app .border-amber-600\/60,
+html.light .lg-app .border-amber-800\/60 { border-color: rgba(180, 83, 9, 0.42); }
+html.light .lg-app .border-blue-300\/30,
+html.light .lg-app .border-blue-500\/20,
+html.light .lg-app .border-blue-500\/30,
+html.light .lg-app .border-blue-500\/60,
+html.light .lg-app .border-blue-700\/50,
+html.light .lg-app .border-blue-700\/60,
+html.light .lg-app .border-blue-800,
+html.light .lg-app .border-blue-800\/40,
+html.light .lg-app .border-blue-900\/40,
+html.light .lg-app .border-blue-900\/60 { border-color: rgba(29, 78, 216, 0.38); }
+html.light .lg-app .border-indigo-500\/30,
+html.light .lg-app .border-indigo-700\/50,
+html.light .lg-app .border-indigo-700\/60,
+html.light .lg-app .border-indigo-800\/40,
+html.light .lg-app .border-indigo-900\/40 { border-color: rgba(67, 56, 202, 0.38); }
+html.light .lg-app .border-purple-700\/50 { border-color: rgba(126, 34, 206, 0.38); }
+html.light .lg-app .border-cyan-600\/60 { border-color: rgba(14, 116, 144, 0.42); }
+html.light .lg-app .border-rose-800,
+html.light .lg-app .border-rose-900\/60 { border-color: rgba(190, 18, 60, 0.38); }
+html.light .lg-app .border-slate-600 { border-color: rgba(38, 64, 110, 0.3); }
+html.light .lg-app .hover\:border-slate-600:hover { border-color: rgba(38, 64, 110, 0.38); }
+html.light .lg-app .hover\:border-red-800\/60:hover { border-color: rgba(185, 28, 28, 0.5); }
+
+/* 白色 alpha 面/边框 → 蓝灰 alpha（骨架/徽章/面板描边） */
+html.light .lg-app .bg-white\/5 { background-color: rgba(38, 64, 110, 0.05); }
+html.light .lg-app .bg-white\/10 { background-color: rgba(38, 64, 110, 0.09); }
+html.light .lg-app .border-white\/10 { border-color: rgba(38, 64, 110, 0.12); }
+html.light .lg-app .border-white\/15 { border-color: rgba(38, 64, 110, 0.15); }
+html.light .lg-app .border-white\/20 { border-color: rgba(38, 64, 110, 0.18); }
+html.light .lg-app .border-white\/30 { border-color: rgba(255, 255, 255, 0.35); }
+
+/* ---------- 控件/浮层浅色档 ---------- */
+html.light .lg-app input::placeholder,
+html.light .lg-app textarea::placeholder { color: rgba(90, 112, 152, 0.62); }
+html.light .lg-app input[type="date"]::-webkit-calendar-picker-indicator,
+html.light .lg-app input[type="time"]::-webkit-calendar-picker-indicator,
+html.light .lg-app input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: none; }
+html.light .lg-app input[type="range"]::-webkit-slider-runnable-track {
+  background: #c9d6ea;
+  box-shadow: inset 0 1px 3px rgba(30, 50, 90, 0.25), inset 0 -1px 0 rgba(255, 255, 255, 0.8);
+}
+html.light .lg-app input[type="range"]::-moz-range-track {
+  background: #c9d6ea;
+  box-shadow: inset 0 1px 3px rgba(30, 50, 90, 0.25), inset 0 -1px 0 rgba(255, 255, 255, 0.8);
+}
+html.light .lg-app thead[class*="bg-slate-"] { background: #e3eaf4; }
+html.light .lg-app tbody tr:hover { background-color: rgba(53, 99, 232, 0.07); }
+html.light .lg-app .fixed.inset-0 { background: rgba(30, 45, 75, 0.45); }
+html.light .lg-app ::-webkit-scrollbar-thumb { background-color: rgba(70, 105, 175, 0.4); }
+html.light .lg-app ::-webkit-scrollbar-thumb:hover { background-color: rgba(70, 105, 175, 0.6); }
+html.light .lg-app .lg-modal-panel {
+  background: #f7f9fc;
+  box-shadow: var(--lg-specular), 0 30px 80px rgba(30, 50, 90, 0.28);
+}
+html.light .lg-app .lg-modal-bar { background: #eef2f8; }
+
+/* 字段档文字（深色写死 #fff 的自研控件） */
+html.light .lg-app .lg-field { color: #16233c; }
+html.light .lg-app .lg-field-amber { color: #b45309; }
+html.light .lg-app select.lg-field,
+html.light .lg-app .lg-date-jump {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2351648a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+html.light .lg-app .lg-date-jump { color: #16233c; }
+html.light .lg-app .lg-date-icon-btn { color: rgba(62, 90, 140, 0.9); }
+html.light .lg-app .lg-date-icon-btn:hover { background: rgba(53, 99, 232, 0.12); color: #1d4ed8; }
+html.light .lg-app .lg-date-pop,
+html.light .lg-app .lg-select-menu {
+  border-color: rgba(38, 64, 110, 0.18);
+  box-shadow: var(--lg-specular), 0 28px 64px rgba(30, 50, 90, 0.28), 0 8px 24px rgba(30, 50, 90, 0.18);
+}
+html.light .lg-app .lg-date-nav-btn {
+  color: rgba(51, 70, 107, 0.95);
+  background: rgba(53, 99, 232, 0.07);
+}
+html.light .lg-app .lg-date-nav-btn:hover { background: rgba(53, 99, 232, 0.16); color: #16233c; }
+html.light .lg-app .lg-date-cell { color: #223354; }
+html.light .lg-app .lg-date-cell:hover { background: rgba(53, 99, 232, 0.12); color: #16233c; }
+html.light .lg-app .lg-date-cell-selected,
+html.light .lg-app .lg-date-cell-selected:hover { color: #fff; background: var(--lg-accent); }
+html.light .lg-app .lg-date-cell-selected-amber,
+html.light .lg-app .lg-date-cell-selected-amber:hover { color: #2a1a02; background: #e8a33d; }
+html.light .lg-app .lg-date-cell-today { color: #1d4ed8; }
+html.light .lg-app .lg-date-cell-today-amber { color: #b45309; }
+html.light .lg-app .lg-select-btn { color: #16233c; }
+html.light .lg-app .lg-select-amber { color: #b45309; }
+html.light .lg-app .lg-select-btn:hover { border-color: rgba(38, 64, 110, 0.34); }
+html.light .lg-app .lg-select-option { color: rgba(34, 51, 84, 0.95); }
+html.light .lg-app .lg-select-option:hover,
+html.light .lg-app .lg-select-option:focus-visible {
+  background: rgba(53, 99, 232, 0.12);
+  color: #16233c;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+html.light .lg-app .lg-select-option-selected,
+html.light .lg-app .lg-select-option-selected:hover,
+html.light .lg-app .lg-select-option-selected:focus-visible { color: #fff; background: var(--lg-accent); }
+html.light .lg-app .lg-select-option-selected-amber,
+html.light .lg-app .lg-select-option-selected-amber:hover,
+html.light .lg-app .lg-select-option-selected-amber:focus-visible { color: #2a1a02; background: #e8a33d; }
+
+/* 玻璃输入宿主硬编码深色面 → 浅色字段面（登录/筛选） */
+html.light .lg-app .bg-\[\#101b33\] { background-color: #ffffff; }
+html.light .lg-app .bg-\[rgba\(51\,80\,156\,0\.38\)\] { background-color: rgba(255, 255, 255, 0.85); }
+
+/* 分段导航：选中透镜 accent 实色，文字双主题皆白；未选中浅色档 */
+.lg-app .lg-nav-tabs button:has(> [data-glass-highlight]) { color: #fff; }
+html.light .lg-app .lg-nav-tabs button:not(:has(> [data-glass-highlight])) { color: #51648a; }
+html.light .lg-app .lg-nav-tabs button:not(:has(> [data-glass-highlight])):hover { color: #16233c; }
+
+/* 镜面描边浅色档：上缘白光保留，侧缘改蓝灰细线 */
+html.light .lg-panel::after,
+html.light .lg-primary-glass::after,
+html.light .lg-app div[data-glass-host]:has(> input)::after {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(38, 64, 110, 0.06),
+    inset 1px 0 0 rgba(255, 255, 255, 0.6),
+    inset -1px 0 0 rgba(255, 255, 255, 0.6);
+}
+
+/* 减少透明度：浅色档变量（覆盖上方深色写死档） */
+@media (prefers-reduced-transparency: reduce) {
+  html.light {
+    --lg-surface: #f7f9fc;
+    --lg-control: #dde6f2;
+    --lg-field: #ffffff;
+  }
+  html.light .lg-app .fixed.inset-0 { background: rgba(30, 45, 75, 0.6); }
+}

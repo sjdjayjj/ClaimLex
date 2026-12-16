@@ -7,6 +7,7 @@ import { Scales as Scale } from '@phosphor-icons/react/dist/csr/Scales';
 import { ShieldCheck } from '@phosphor-icons/react/dist/csr/ShieldCheck';
 import { login, ClaimlexSession } from '../services/authService';
 import { Panel, PrimaryButton } from './glass';
+import { ThemeToggle } from './theme';
 import { GlassInput } from '../components/liquid-glass';
 
 interface LoginGateProps {
@@ -39,6 +40,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({ onLogin }) => {
 
   return (
     <div className="lg-root min-h-[100dvh] flex items-start sm:items-center justify-center p-4 py-8 sm:py-4 relative overflow-x-hidden">
+      <ThemeToggle className="absolute top-4 right-4 z-20" />
       <div className="relative z-10 w-full max-w-md">
         <div className="text-center mb-6 sm:mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-blue-400/15 border border-blue-300/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_28px_rgba(53,99,232,0.35)] mb-4">
