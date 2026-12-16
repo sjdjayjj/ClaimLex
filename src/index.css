@@ -604,6 +604,30 @@ html, body {
   border-color: transparent !important;
 }
 
+/* 自动填充底色：Chrome 会给 autofill 的 input 涂一块矩形底色
+   （深色 #263450），不贴合胶囊圆角、与磨砂面断层（登录框实测）。
+   用 inset 大阴影盖成字段同色，文字/光标色一并锁定；玻璃宿主内
+   与宿主 tint 同色（登录 #101b33 / 筛选 rgba(51,80,156,.38) 合成色），
+   普通字段与 --lg-field 同色。浅色档在下方 html.light 段覆盖。 */
+.lg-app input:-webkit-autofill,
+.lg-app input:-webkit-autofill:hover,
+.lg-app input:-webkit-autofill:focus,
+.lg-app input:-webkit-autofill:active {
+  -webkit-text-fill-color: var(--lg-ink);
+  caret-color: var(--lg-ink);
+  -webkit-box-shadow: 0 0 0 1000px var(--lg-field) inset !important;
+  box-shadow: 0 0 0 1000px var(--lg-field) inset !important;
+  transition: background-color 9999s ease-in-out 0s;
+}
+.lg-app div[data-glass-host] > input:-webkit-autofill,
+.lg-app div[data-glass-host] > input:-webkit-autofill:hover,
+.lg-app div[data-glass-host] > input:-webkit-autofill:focus,
+.lg-app div[data-glass-host] > input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #101b33 inset !important;
+  box-shadow: 0 0 0 1000px #101b33 inset !important;
+  border-radius: 999px;
+}
+
 /* 玻璃输入聚焦光环（宿主 box-shadow 被引擎 !important 清除，用 outline） */
 .lg-app div[data-glass-host]:has(> input):focus-within {
   outline: 2px solid rgba(91, 131, 214, 0.85);
@@ -1264,6 +1288,14 @@ html.light .lg-app .lg-select-option-selected-amber:focus-visible { color: #2a1a
 
 /* 玻璃输入宿主硬编码深色面 → 浅色字段面（登录/筛选） */
 html.light .lg-app .bg-\[\#101b33\] { background-color: #ffffff; }
+/* 自动填充浅色档：与浅色字段面同色（普通字段走 --lg-field 已自动适配） */
+html.light .lg-app div[data-glass-host] > input:-webkit-autofill,
+html.light .lg-app div[data-glass-host] > input:-webkit-autofill:hover,
+html.light .lg-app div[data-glass-host] > input:-webkit-autofill:focus,
+html.light .lg-app div[data-glass-host] > input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  box-shadow: 0 0 0 1000px #ffffff inset !important;
+}
 html.light .lg-app .bg-\[rgba\(51\,80\,156\,0\.38\)\] { background-color: rgba(255, 255, 255, 0.85); }
 
 /* 分段导航：选中透镜 accent 实色，文字双主题皆白；未选中浅色档 */
