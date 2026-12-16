@@ -1401,3 +1401,34 @@ html.light .lg-official-select-amber button[data-glass-host] { color: #b45309; }
   background: var(--lg-pop); border: 1px solid var(--lg-hairline);
   box-shadow: var(--lg-specular), 0 18px 44px rgba(2, 6, 18, 0.45);
 }
+
+/* ---------- 移动端参数区修复（2026-12-16 用户手机截图） ----------
+   两列窄格（360px 时每格约130px）装不下长标签+右侧说明小字：
+   标签与小字互相挤压换行、行高参差；日期字段被图标挤到只剩半截。
+   ≤640px 参数网格改单列：标签整行、说明小字靠右不换行抢宽、
+   字段全宽，日期完整显示。桌面四列不变。 */
+@media (max-width: 640px) {
+  .lg-app .lg-param-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .lg-app .lg-param-grid > div { min-width: 0; }
+  .lg-app .lg-param-grid label {
+    flex-wrap: wrap;
+    column-gap: 8px;
+    row-gap: 2px;
+    line-height: 1.45;
+  }
+  .lg-app .lg-param-grid label > span:first-child { min-width: 0; }
+  .lg-app .lg-param-grid label > span:last-child:not(:first-child) {
+    margin-left: auto;
+    white-space: nowrap;
+  }
+  /* 日期字段：输入占满剩余宽，图标钮收窄，完整显示 YYYY-MM-DD */
+  .lg-app .lg-date-field { gap: 4px; padding: 0 4px 0 10px; }
+  .lg-app .lg-date-field input { flex: 1 1 auto; min-width: 0; font-size: 15px; }
+  .lg-app .lg-date-icon-btn { width: 32px; height: 36px; }
+  /* 自研下拉（移动端替代官方真折射）：文字垂直居中、单行省略 */
+  .lg-app .lg-select-btn { align-items: center; }
+  .lg-app .lg-select-btn > span { line-height: 1.35; }
+}

@@ -36,7 +36,19 @@ export interface GlassSelectProps {
 
 export function GlassSelect(props: GlassSelectProps) {
   const { value, onChange, options, ariaLabel, tone = 'accent', size = 'field', className = '' } = props;
-  if (size === 'compact') return <CompactGlassSelect {...props} />;
+  // 移动端（≤640px）不用官方真折射 Select：真机 WebGL 画布在窄字段上
+  // 错位溢出、压住上方标签、文字贴底（2026-12-16 用户手机截图）。
+  // 改走静态磨砂自研下拉（44px、垂直居中、零实时渲染），桌面端保留官方。
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 640px)');
+    const onChangeMq = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mq.addEventListener('change', onChangeMq);
+    return () => mq.removeEventListener('change', onChangeMq);
+  }, []);
+  if (size === 'compact' || isMobile) return <CompactGlassSelect {...props} />;
   return (
     <div className={`lg-official-select lg-official-select-${size}${tone === 'amber' ? ' lg-official-select-amber' : ''} ${className}`}>
       <OfficialGlassSelect
