@@ -1410,7 +1410,7 @@ html.light .lg-official-select-amber button[data-glass-host] { color: #b45309; }
 @media (max-width: 640px) {
   .lg-app .lg-param-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
+    gap: 12px;
   }
   .lg-app .lg-param-grid > div { min-width: 0; }
   .lg-app .lg-param-grid label {
@@ -1431,4 +1431,34 @@ html.light .lg-official-select-amber button[data-glass-host] { color: #b45309; }
   /* 自研下拉（移动端替代官方真折射）：文字垂直居中、单行省略 */
   .lg-app .lg-select-btn { align-items: center; }
   .lg-app .lg-select-btn > span { line-height: 1.35; }
+}
+
+/* ---------- 布局整齐度（2026-12-16） ----------
+   主导航分段等宽铺满：三段同宽、左右边缘与面板内容区对齐
+   （此前桌面 116/140/140 参差且右侧大片空置；移动端规则在上方媒体查询内同义）。 */
+.lg-app .lg-nav-tabs > * {
+  width: 100%;
+  max-width: 100%;
+}
+.lg-app .lg-nav-tabs button {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* ---------- 顶栏化（2026-12-16 第二轮） ----------
+   磨砂实色 sticky 顶栏：零 backdrop-filter（性能红线），滚动时实色遮盖内容。
+   桌面宽屏（xl）导航居中紧凑分段 432px 三等分；窄屏导航整行三等分（上方规则）。 */
+.lg-app .lg-topbar {
+  background: var(--lg-surface);
+  border: 1px solid var(--lg-hairline);
+  box-shadow: var(--lg-specular), 0 18px 44px rgba(2, 6, 18, 0.45);
+}
+@media (min-width: 1280px) {
+  .lg-app .lg-topbar .lg-nav-tabs {
+    width: 432px;
+    flex: 0 1 432px;
+  }
+}
+@media print {
+  .lg-app .lg-topbar { display: none !important; }
 }

@@ -184,7 +184,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
         </div>
 
         {/* 内容主体 */}
-        <div className="p-4 sm:p-6 space-y-5 sm:space-y-6 flex-1 text-sm">
+        <div className="p-4 sm:p-6 space-y-5 flex-1 text-sm">
           
           {/* 预设快捷选择 */}
           <div>
@@ -192,15 +192,15 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
               <Sparkles className="w-3.5 h-3.5 text-yellow-400" />
               快捷选择官方/主流模型预设模板
             </label>
-            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 gap-2">
-              {LLM_PRESETS.map(preset => {
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-6 gap-2">
+              {LLM_PRESETS.map((preset, idx) => {
                 const isSelected = config.apiUrl === preset.apiUrl && config.model === preset.model;
                 return (
                   <button
                     key={preset.id}
                     type="button"
                     onClick={() => handleSelectPreset(preset.id)}
-                    className={`p-2.5 rounded-xl text-left border transition relative overflow-hidden ${
+                    className={`p-2.5 rounded-xl text-left border transition relative overflow-hidden ${idx < 3 ? 'sm:col-span-2' : 'sm:col-span-3'} ${idx === 4 ? 'min-[420px]:col-span-2' : ''} ${
                       isSelected
                         ? 'bg-blue-600/20 border-blue-500 text-blue-200 shadow-md shadow-blue-500/10'
                         : 'bg-slate-800/60 border-slate-700 hover:border-slate-600 text-slate-300'
@@ -271,20 +271,21 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                 placeholder="例如 deepseek-flash、qwen-plus、moonshot-v1-32k 等"
                 className="w-full h-10 px-3.5 bg-slate-900 border border-slate-700 rounded-[10px] text-white font-mono text-xs focus:outline-none focus:border-blue-500"
               />
-              <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
-                <span className="text-xs text-slate-400">常用/最新模型快速填充:</span>
+              <div className="mt-2 space-y-1.5 text-[11px]">
+                <span className="block text-xs text-slate-400">常用/最新模型快速填充:</span>
+                <div className="grid grid-cols-2 sm:grid-cols-6 gap-1.5">
                 {[
                   'deepseek-flash',
                   'deepseek-reasoner',
                   'qwen-plus',
                   'qwen-max',
                   'moonshot-v1-32k'
-                ].map((mName) => (
+                ].map((mName, idx) => (
                   <button
                     key={mName}
                     type="button"
                     onClick={() => setConfig({ ...config, model: mName })}
-                    className={`inline-flex items-center h-7 px-2.5 rounded-lg font-mono font-medium border transition ${
+                    className={`inline-flex items-center justify-center min-w-0 h-7 px-2 rounded-lg font-mono font-medium whitespace-nowrap border transition ${idx < 3 ? 'sm:col-span-2' : 'sm:col-span-3'} ${idx === 4 ? 'col-span-2' : ''} ${
                       config.model === mName
                         ? 'bg-blue-600/30 border-blue-500 text-blue-300'
                         : 'bg-slate-800/80 border-slate-700 text-slate-400 hover:text-slate-200 hover:bg-slate-700'
@@ -293,6 +294,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                     {mName}
                   </button>
                 ))}
+                </div>
               </div>
             </div>
 
