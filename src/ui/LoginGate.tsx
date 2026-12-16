@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import {
-  Lock,
-  CircleNotch as Loader2,
-  WarningCircle as AlertCircle,
-  Scales as Scale,
-  ShieldCheck
-} from '@phosphor-icons/react';
+// Phosphor 按图标导入（dist/csr/*）：只进用到的图标，且可随懒加载 chunk 拆分
+import { Lock } from '@phosphor-icons/react/dist/csr/Lock';
+import { CircleNotch as Loader2 } from '@phosphor-icons/react/dist/csr/CircleNotch';
+import { WarningCircle as AlertCircle } from '@phosphor-icons/react/dist/csr/WarningCircle';
+import { Scales as Scale } from '@phosphor-icons/react/dist/csr/Scales';
+import { ShieldCheck } from '@phosphor-icons/react/dist/csr/ShieldCheck';
 import { login, ClaimlexSession } from '../services/authService';
 import { Panel, PrimaryButton } from './glass';
 import { GlassInput } from '../components/liquid-glass';

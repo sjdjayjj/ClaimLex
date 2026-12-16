@@ -1,26 +1,26 @@
 import React, { useEffect, useState } from 'react';
 import { LLMConfig, HeaderItem } from '../services/llmTypes';
 import { PrimaryButton } from './glass';
+import { GlassSelect } from './GlassSelect';
 import { LLM_PRESETS, testLLMConnection, saveLLMConfig, fixIncompleteApiUrl } from '../services/llmService';
-import {
-  X,
-  Key,
-  Globe,
-  Cpu,
-  Sliders,
-  Plus,
-  Trash as Trash2,
-  CheckCircle as CheckCircle2,
-  WarningCircle as AlertCircle,
-  CircleNotch as Loader2,
-  FloppyDisk as Save,
-  Sparkle as Sparkles,
-  Eye,
-  EyeSlash as EyeOff,
-  Question as HelpCircle,
-  HardDrives as Server,
-  MagicWand as Wand2
-} from '@phosphor-icons/react';
+// Phosphor 按图标导入（dist/csr/*）：只进用到的图标，且可随懒加载 chunk 拆分
+import { X } from '@phosphor-icons/react/dist/csr/X';
+import { Key } from '@phosphor-icons/react/dist/csr/Key';
+import { Globe } from '@phosphor-icons/react/dist/csr/Globe';
+import { Cpu } from '@phosphor-icons/react/dist/csr/Cpu';
+import { Sliders } from '@phosphor-icons/react/dist/csr/Sliders';
+import { Plus } from '@phosphor-icons/react/dist/csr/Plus';
+import { Trash as Trash2 } from '@phosphor-icons/react/dist/csr/Trash';
+import { CheckCircle as CheckCircle2 } from '@phosphor-icons/react/dist/csr/CheckCircle';
+import { WarningCircle as AlertCircle } from '@phosphor-icons/react/dist/csr/WarningCircle';
+import { CircleNotch as Loader2 } from '@phosphor-icons/react/dist/csr/CircleNotch';
+import { FloppyDisk as Save } from '@phosphor-icons/react/dist/csr/FloppyDisk';
+import { Sparkle as Sparkles } from '@phosphor-icons/react/dist/csr/Sparkle';
+import { Eye } from '@phosphor-icons/react/dist/csr/Eye';
+import { EyeSlash as EyeOff } from '@phosphor-icons/react/dist/csr/EyeSlash';
+import { Question as HelpCircle } from '@phosphor-icons/react/dist/csr/Question';
+import { HardDrives as Server } from '@phosphor-icons/react/dist/csr/HardDrives';
+import { MagicWand as Wand2 } from '@phosphor-icons/react/dist/csr/MagicWand';
 
 interface LLMConfigModalProps {
   isOpen: boolean;
@@ -347,14 +347,16 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                   {/* 请求方法 */}
                   <div>
                     <label className="block text-xs font-semibold text-slate-300 mb-1.5">HTTP 请求方法</label>
-                    <select
+                    <GlassSelect
+                      ariaLabel="HTTP 请求方法"
+                      size="modal"
                       value={config.method}
-                      onChange={e => setConfig({ ...config, method: e.target.value as 'POST' | 'PUT' })}
-                      className="w-full h-10 px-3.5 bg-slate-900 border border-slate-700 rounded-[10px] text-white text-xs focus:outline-none focus:border-blue-500"
-                    >
-                      <option value="POST">POST (默认)</option>
-                      <option value="PUT">PUT</option>
-                    </select>
+                      onChange={v => setConfig({ ...config, method: v as 'POST' | 'PUT' })}
+                      options={[
+                        { value: 'POST', label: 'POST (默认)' },
+                        { value: 'PUT', label: 'PUT' },
+                      ]}
+                    />
                   </div>
 
                   {/* 接口版本 */}

@@ -1,6 +1,11 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CalendarBlank, CaretLeft, CaretRight, X } from '@phosphor-icons/react';
+import { GlassSelect } from './GlassSelect';
+// Phosphor 按图标导入（dist/csr/*）：只进用到的图标，且可随懒加载 chunk 拆分
+import { CalendarBlank } from '@phosphor-icons/react/dist/csr/CalendarBlank';
+import { CaretLeft } from '@phosphor-icons/react/dist/csr/CaretLeft';
+import { CaretRight } from '@phosphor-icons/react/dist/csr/CaretRight';
+import { X } from '@phosphor-icons/react/dist/csr/X';
 
 /**
  * ClaimLex 玻璃日期选择器（自研，替代原生 input[type=date]）。
@@ -312,26 +317,24 @@ export function GlassDatePicker({
             <button type="button" aria-label="上个月" onClick={() => shiftMonth(-1)} className="lg-date-nav-btn">
               <CaretLeft className="w-4 h-4" aria-hidden />
             </button>
-            <select
-              aria-label="年份"
-              value={view.y}
-              onChange={(e) => setView({ y: Number(e.target.value), m: view.m })}
-              className="lg-date-jump font-mono"
-            >
-              {years.map((y) => (
-                <option key={y} value={y}>{y}年</option>
-              ))}
-            </select>
-            <select
-              aria-label="月份"
-              value={view.m}
-              onChange={(e) => setView({ y: view.y, m: Number(e.target.value) })}
-              className="lg-date-jump"
-            >
-              {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
-                <option key={m} value={m}>{m}月</option>
-              ))}
-            </select>
+            <GlassSelect
+              ariaLabel="年份"
+              size="compact"
+              tone={amber ? 'amber' : 'accent'}
+              menuMinWidth={120}
+              value={String(view.y)}
+              onChange={(v) => setView({ y: Number(v), m: view.m })}
+              options={years.map((y) => ({ value: String(y), label: `${y}年` }))}
+            />
+            <GlassSelect
+              ariaLabel="月份"
+              size="compact"
+              tone={amber ? 'amber' : 'accent'}
+              menuMinWidth={100}
+              value={String(view.m)}
+              onChange={(v) => setView({ y: view.y, m: Number(v) })}
+              options={Array.from({ length: 12 }, (_, i) => i + 1).map((m) => ({ value: String(m), label: `${m}月` }))}
+            />
             <button type="button" aria-label="下个月" onClick={() => shiftMonth(1)} className="lg-date-nav-btn">
               <CaretRight className="w-4 h-4" aria-hidden />
             </button>

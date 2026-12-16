@@ -2,60 +2,61 @@ import React, { useState, useRef, useEffect } from 'react';
 import { InterestCalculator, roundToFen, calculatePerAgreement, normalizeAgreementNo } from '../core/calculator';
 import { CalculationParams, CalculationResult, RepaymentRecord, RepaymentReceiptMeta } from '../core/types';
 import { RATE_HISTORY } from '../core/rates';
-import { extractTextFromPDF } from '../parser/pdfUtil';
 import { cleanDocumentText } from '../parser/textCleaner';
-import { exportToExcel } from '../core/exportUtil';
-import { LLMConfigModal } from './LLMConfigModal';
+// LLM 配置弹窗懒加载：打开时才下载，不进首屏
+const LLMConfigModal = React.lazy(() =>
+  import('./LLMConfigModal').then((m) => ({ default: m.LLMConfigModal })),
+);
 import { Panel, Tabs, PrimaryButton } from './glass';
 import { GlassDatePicker } from './GlassDatePicker';
+import { GlassSelect } from './GlassSelect';
 import { GlassInput } from '../components/liquid-glass';
 import { LLMConfig, ParsedAnalysisResult, BatchCaseClient } from '../services/llmTypes';
 import { loadLLMConfig, analyzeJudgmentWithLLM } from '../services/llmService';
 import { parseRepaymentReceiptFromText, SAMPLE_REPAYMENT_RECEIPT, normalizeDate } from '../parser/repaymentReceiptParser';
 import { desensitizeText, desensitizeReceiptMeta } from '../parser/desensitize';
 import dayjs from 'dayjs';
-import {
-  FileArrowUp as FileUp,
-  CircleNotch as Loader2,
-  CheckCircle as CheckCircle2,
-  DownloadSimple as Download,
-  Robot as Bot,
-  Sparkle as Sparkles,
-  Scales as Scale,
-  FileText,
-  Printer,
-  ShieldCheck,
-  TrendUp as TrendingUp,
-  Calendar,
-  CurrencyDollar as DollarSign,
-  WarningCircle as AlertCircle,
-  Question as HelpCircle,
-  Clock,
-  ArrowRight,
-  ArrowCircleDown as ArrowDownCircle,
-  Database,
-  SlidersHorizontal as Settings2,
-  Key as KeyRound,
-  Code as Code2,
-  CaretDown as ChevronDown,
-  CaretUp as ChevronUp,
-  ArrowsClockwise as RefreshCw,
-  Info,
-  Users,
-  UserCheck,
-  MagnifyingGlass as Search,
-  Buildings as Building2,
-  Stack as Layers,
-  Receipt,
-  CheckSquare,
-  Square,
-  Funnel as Filter,
-  Trash as Trash2,
-  PlusCircle,
-  CreditCard,
-  SignOut as LogOut,
-  X
-} from '@phosphor-icons/react';
+// Phosphor 按图标导入（dist/csr/*）：只进用到的图标，且可随懒加载 chunk 拆分
+import { FileArrowUp as FileUp } from '@phosphor-icons/react/dist/csr/FileArrowUp';
+import { CircleNotch as Loader2 } from '@phosphor-icons/react/dist/csr/CircleNotch';
+import { CheckCircle as CheckCircle2 } from '@phosphor-icons/react/dist/csr/CheckCircle';
+import { DownloadSimple as Download } from '@phosphor-icons/react/dist/csr/DownloadSimple';
+import { Robot as Bot } from '@phosphor-icons/react/dist/csr/Robot';
+import { Sparkle as Sparkles } from '@phosphor-icons/react/dist/csr/Sparkle';
+import { Scales as Scale } from '@phosphor-icons/react/dist/csr/Scales';
+import { FileText } from '@phosphor-icons/react/dist/csr/FileText';
+import { Printer } from '@phosphor-icons/react/dist/csr/Printer';
+import { ShieldCheck } from '@phosphor-icons/react/dist/csr/ShieldCheck';
+import { TrendUp as TrendingUp } from '@phosphor-icons/react/dist/csr/TrendUp';
+import { Calendar } from '@phosphor-icons/react/dist/csr/Calendar';
+import { CurrencyDollar as DollarSign } from '@phosphor-icons/react/dist/csr/CurrencyDollar';
+import { WarningCircle as AlertCircle } from '@phosphor-icons/react/dist/csr/WarningCircle';
+import { Question as HelpCircle } from '@phosphor-icons/react/dist/csr/Question';
+import { Clock } from '@phosphor-icons/react/dist/csr/Clock';
+import { ArrowRight } from '@phosphor-icons/react/dist/csr/ArrowRight';
+import { ArrowCircleDown as ArrowDownCircle } from '@phosphor-icons/react/dist/csr/ArrowCircleDown';
+import { Database } from '@phosphor-icons/react/dist/csr/Database';
+import { SlidersHorizontal as Settings2 } from '@phosphor-icons/react/dist/csr/SlidersHorizontal';
+import { Key as KeyRound } from '@phosphor-icons/react/dist/csr/Key';
+import { Code as Code2 } from '@phosphor-icons/react/dist/csr/Code';
+import { CaretDown as ChevronDown } from '@phosphor-icons/react/dist/csr/CaretDown';
+import { CaretUp as ChevronUp } from '@phosphor-icons/react/dist/csr/CaretUp';
+import { ArrowsClockwise as RefreshCw } from '@phosphor-icons/react/dist/csr/ArrowsClockwise';
+import { Info } from '@phosphor-icons/react/dist/csr/Info';
+import { Users } from '@phosphor-icons/react/dist/csr/Users';
+import { UserCheck } from '@phosphor-icons/react/dist/csr/UserCheck';
+import { MagnifyingGlass as Search } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
+import { Buildings as Building2 } from '@phosphor-icons/react/dist/csr/Buildings';
+import { Stack as Layers } from '@phosphor-icons/react/dist/csr/Stack';
+import { Receipt } from '@phosphor-icons/react/dist/csr/Receipt';
+import { CheckSquare } from '@phosphor-icons/react/dist/csr/CheckSquare';
+import { Square } from '@phosphor-icons/react/dist/csr/Square';
+import { Funnel as Filter } from '@phosphor-icons/react/dist/csr/Funnel';
+import { Trash as Trash2 } from '@phosphor-icons/react/dist/csr/Trash';
+import { PlusCircle } from '@phosphor-icons/react/dist/csr/PlusCircle';
+import { CreditCard } from '@phosphor-icons/react/dist/csr/CreditCard';
+import { SignOut as LogOut } from '@phosphor-icons/react/dist/csr/SignOut';
+import { X } from '@phosphor-icons/react/dist/csr/X';
 
 const SAMPLE_JUDGMENT = `【民事判决书摘录（广东省高级人民法院典型金融借贷案例）】
 案号：（2023）粤民终1268号
@@ -509,6 +510,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
         const file = files[i];
         setParseProgressText(`正在解析第 ${i + 1}/${files.length} 份回单：${file.name}`);
         try {
+          const { extractTextFromPDF } = await import('../parser/pdfUtil');
           const extractRes = await extractTextFromPDF(file);
           const parsedReceipt = parseRepaymentReceiptFromText(desensitizeText(extractRes.text).text);
           if (parsedReceipt.records.length === 0) {
@@ -717,6 +719,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
     setErrorMessage(null);
 
     try {
+      const { extractTextFromPDF } = await import('../parser/pdfUtil');
       const extractRes = await extractTextFromPDF(file, {
         onProgress: (cur, total) => {
           setParseProgressText(`正在提取 PDF 文本：第 ${cur} / ${total} 页...`);
@@ -1872,45 +1875,45 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                           <span>还款抵扣策略 (Waterfall 清偿顺序)</span>
                           <span className="text-[11px] font-normal text-emerald-400 font-normal">多模式抵充引擎</span>
                         </label>
-                        <select
+                        <GlassSelect
+                          ariaLabel="还款抵扣策略"
+                          menuMinWidth={420}
                           value={params.deductionStrategy || 'LEGAL_EXPENSE_FIRST'}
-                          onChange={(e) => handleParamChange('deductionStrategy', e.target.value as any)}
-                          className="lg-field font-medium"
-                        >
-                          <option value="LEGAL_EXPENSE_FIRST">
-                            选项 1：法定清偿顺序（民法典561条: 费用 → 欠息罚息 → 本金 → 迟延金）【推荐】
-                          </option>
-                          <option value="COMMERCIAL_PRINCIPAL_FIRST">
-                            选项 2：商业优先冲本模式（协商重组场景: 全额优先冲本金 → 罚息利息 → 费用 → 迟延金）
-                          </option>
-                        </select>
+                          onChange={(v) => handleParamChange('deductionStrategy', v as any)}
+                          options={[
+                            { value: 'LEGAL_EXPENSE_FIRST', label: '选项 1：法定清偿顺序（民法典561条: 费用 → 欠息罚息 → 本金 → 迟延金）【推荐】' },
+                            { value: 'COMMERCIAL_PRINCIPAL_FIRST', label: '选项 2：商业优先冲本模式（协商重组场景: 全额优先冲本金 → 罚息利息 → 费用 → 迟延金）' },
+                          ]}
+                        />
                       </div>
 
                       <div className="space-y-1">
                         <label className="block text-xs font-semibold text-slate-300">利率定价模式</label>
-                        <select
+                        <GlassSelect
+                          ariaLabel="利率定价模式"
                           value={params.rateMode}
-                          onChange={(e) => handleParamChange('rateMode', e.target.value as any)}
-                          className="lg-field"
-                        >
-                          <option value="LPR">LPR 浮动利率</option>
-                          <option value="BENCHMARK">人民银行基准利率</option>
-                          <option value="FIXED">固定年利率</option>
-                        </select>
+                          onChange={(v) => handleParamChange('rateMode', v as any)}
+                          options={[
+                            { value: 'LPR', label: 'LPR 浮动利率' },
+                            { value: 'BENCHMARK', label: '人民银行基准利率' },
+                            { value: 'FIXED', label: '固定年利率' },
+                          ]}
+                        />
                       </div>
 
                       {params.rateMode === 'LPR' ? (
                         <>
                           <div className="space-y-1">
                             <label className="block text-xs font-semibold text-slate-300">LPR 品种</label>
-                            <select
+                            <GlassSelect
+                              ariaLabel="LPR 品种"
                               value={params.lprTerm}
-                              onChange={(e) => handleParamChange('lprTerm', e.target.value as any)}
-                              className="lg-field"
-                            >
-                              <option value="5Y">5年期以上</option>
-                              <option value="1Y">1年期</option>
-                            </select>
+                              onChange={(v) => handleParamChange('lprTerm', v as any)}
+                              options={[
+                                { value: '5Y', label: '5年期以上' },
+                                { value: '1Y', label: '1年期' },
+                              ]}
+                            />
                           </div>
                           <div className="space-y-1">
                             <label className="block text-xs font-semibold text-slate-300">加减基点 (BP)</label>
@@ -1961,15 +1964,16 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
 
                       <div className="space-y-1">
                         <label className="block text-xs font-semibold text-slate-300">复利计息范围</label>
-                        <select
+                        <GlassSelect
+                          ariaLabel="复利计息范围"
                           value={params.compoundMode}
-                          onChange={(e) => handleParamChange('compoundMode', e.target.value as any)}
-                          className="lg-field"
-                        >
-                          <option value="INT_AND_PENALTY">对利息与罚息均计收复利</option>
-                          <option value="INT_ONLY">仅对正常利息计复利</option>
-                          <option value="NONE">不计复利</option>
-                        </select>
+                          onChange={(v) => handleParamChange('compoundMode', v as any)}
+                          options={[
+                            { value: 'INT_AND_PENALTY', label: '对利息与罚息均计收复利' },
+                            { value: 'INT_ONLY', label: '仅对正常利息计复利' },
+                            { value: 'NONE', label: '不计复利' },
+                          ]}
+                        />
                       </div>
 
                       <div className="space-y-1">
@@ -1977,15 +1981,18 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                           <span>计息天数基准 (Day-Count)</span>
                           <span className="text-[11px] font-normal text-blue-400 font-normal">司法精算标准</span>
                         </label>
-                        <select
+                        <GlassSelect
+                          ariaLabel="计息天数基准"
+                          tone="amber"
+                          menuMinWidth={320}
                           value={params.dayCountConvention || 'ACT_360'}
-                          onChange={(e) => handleParamChange('dayCountConvention', e.target.value as any)}
-                          className="lg-field lg-field-amber font-medium"
-                        >
-                          <option value="30_360">30/360（每月按30天/年360天）</option>
-                          <option value="ACT_360">实际天数/360（ACT/360，法定公历实际天数）</option>
-                          <option value="ACT_365">实际天数/365（ACT/365，常规公历天数）</option>
-                        </select>
+                          onChange={(v) => handleParamChange('dayCountConvention', v as any)}
+                          options={[
+                            { value: '30_360', label: '30/360（每月按30天/年360天）' },
+                            { value: 'ACT_360', label: '实际天数/360（ACT/360，法定公历实际天数）' },
+                            { value: 'ACT_365', label: '实际天数/365（ACT/365，常规公历天数）' },
+                          ]}
+                        />
                       </div>
 
                       <div className="space-y-1">
@@ -1995,7 +2002,10 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                             {params.delayInterestEnabled ? (params.delayBaseMode === 'PRINCIPAL_AND_FEES' ? '本金+费用基数' : '仅本金基数') : '不计'}
                           </span>
                         </label>
-                        <select
+                        <GlassSelect
+                          ariaLabel="加倍迟延履行利息"
+                          tone="amber"
+                          menuMinWidth={360}
                           value={
                             !params.delayInterestEnabled
                               ? 'NO'
@@ -2003,8 +2013,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                               ? 'YES_ALL'
                               : 'YES_PRINCIPAL'
                           }
-                          onChange={(e) => {
-                            const val = e.target.value;
+                          onChange={(val) => {
                             if (val === 'NO') {
                               handleParamChange('delayInterestEnabled', false);
                             } else if (val === 'YES_ALL') {
@@ -2015,12 +2024,12 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                               handleParamChange('delayBaseMode', 'PRINCIPAL_ONLY');
                             }
                           }}
-                          className="lg-field lg-field-amber font-medium"
-                        >
-                          <option value="YES_PRINCIPAL">计收 (日万分之1.75，仅本金为基数)</option>
-                          <option value="YES_ALL">计收 (日万分之1.75，本金+诉讼保全费，严格法释8号)</option>
-                          <option value="NO">暂不计收加倍迟延履行金</option>
-                        </select>
+                          options={[
+                            { value: 'YES_PRINCIPAL', label: '计收 (日万分之1.75，仅本金为基数)' },
+                            { value: 'YES_ALL', label: '计收 (日万分之1.75，本金+诉讼保全费，严格法释8号)' },
+                            { value: 'NO', label: '暂不计收加倍迟延履行金' },
+                          ]}
+                        />
                       </div>
 
                       <div className="space-y-1">
@@ -2071,13 +2080,13 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                   </div>
 
                   <button
-                    onClick={() => exportToExcel(result, {
+                    onClick={async () => { const { exportToExcel } = await import('../core/exportUtil'); exportToExcel(result, {
                       caseNo: analysisResult?.caseNo,
                       defendant: analysisResult?.defendant,
                       plaintiff: analysisResult?.plaintiff,
                       repayments: repayments.filter(r => r.selected !== false),
                       executionDueDate: params?.executionDueDate,
-                    })}
+                    }); }}
                     className="inline-flex items-center gap-2 h-10 px-4 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
                   >
                     <Download className="w-4 h-4" /> 导出“法院蓝”制式 Excel 证据清单
@@ -2554,12 +2563,16 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
       </div>
 
       {/* 大模型配置弹窗 */}
+      {isConfigOpen && (
+        <React.Suspense fallback={null}>
       <LLMConfigModal
         isOpen={isConfigOpen}
         onClose={() => setIsConfigOpen(false)}
         config={llmConfig}
         onSave={(newCfg) => setLlmConfig(newCfg)}
       />
+        </React.Suspense>
+      )}
 
       {/* 模型 API 原始输出悬浮窗（实时流日志：请求事件 / 思考过程 / JSON 正文 / 用量 / 错误） */}
       {showApiPanel && (
