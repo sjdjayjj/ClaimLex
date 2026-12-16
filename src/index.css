@@ -1330,3 +1330,74 @@ html.light .lg-app div[data-glass-host]:has(> input)::after {
   }
   html.light .lg-app .fixed.inset-0 { background: rgba(30, 45, 75, 0.6); }
 }
+
+/* ---------- 官方 liquidglass v3.1 组件适配（2026-12-16） ----------
+   Select/Dialog/Toast 逐字复制上游，材质经包装类压到本项目阶梯：
+   统一磨砂色、字段 36/40px、12px 字、零实时 backdrop-filter。
+   上游 Tailwind 4 变量简写类在本项目 TW3 不生成，兜底面在此补。 */
+
+/* 官方 Select：内部 label 视觉隐藏（外部已有同名字段标签，aria 仍关联） */
+.lg-official-select > div { width: 100%; gap: 0; }
+.lg-official-select > div > :first-child:not(button) {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.lg-official-select button[data-glass-host] {
+  height: 36px; padding: 0 10px; gap: 8px;
+  border-radius: 10px; border: 1px solid var(--lg-hairline);
+  background-color: var(--lg-field);
+  box-shadow: var(--lg-specular), var(--lg-field-shadow);
+  color: var(--lg-ink); font-size: 12px; line-height: 1.4; font-weight: 400;
+  min-width: 0;
+}
+.lg-official-select-modal button[data-glass-host] { height: 40px; padding: 0 14px; }
+.lg-official-select-amber button[data-glass-host] { color: #fcd34d; }
+html.light .lg-official-select-amber button[data-glass-host] { color: #b45309; }
+.lg-official-select button[data-glass-host] > *:not(svg):not(canvas) {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.lg-official-select button[data-glass-host]:hover { border-color: rgba(165, 196, 255, 0.38); }
+
+/* 官方 Select 浮层（顶层 portal，不在 .lg-app 内）：长法律选项换行 */
+[data-glass-popup] {
+  font-size: 12px; color: var(--lg-ink);
+  background-color: var(--lg-pop) !important;
+  width: min(480px, calc(100vw - 16px)) !important;
+  max-width: calc(100vw - 16px);
+}
+[data-glass-popup] [role="option"] {
+  height: auto; min-height: 38px; padding: 8px 12px;
+  font-size: 12px; line-height: 1.45; white-space: normal;
+  border-radius: 14px;
+}
+[data-glass-popup] [role="option"][data-highlighted] { background: var(--lg-control-hover); }
+[data-glass-popup] [role="option"][data-selected] {
+  background: var(--lg-accent); color: #fff; font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+[data-glass-popup][data-glass-off] {
+  background: var(--lg-pop); border: 1px solid var(--lg-hairline);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: var(--lg-specular), 0 28px 64px rgba(2, 6, 18, 0.5);
+}
+@media (max-width: 640px) {
+  .lg-official-select button[data-glass-host] { height: 44px; font-size: 14px; }
+  [data-glass-popup] [role="option"] { min-height: 44px; font-size: 14px; }
+}
+
+/* 官方 Dialog 告警面板兜底面（TW4 变量类不生成时） */
+.lg-alert-pane { color: var(--lg-ink); background-color: var(--lg-pop) !important; }
+.lg-alert-pane button { color: #fff !important; }
+
+/* 官方 Toast：关列表头 haze 的实时 backdrop 层，兜底面统一磨砂 */
+[class*="group/toaster"] { height: var(--toast-front-height, 64px); min-height: 56px; }
+[class*="group/toaster"][data-listed] { height: auto; min-height: 120px; }
+[class*="group/toaster"] * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+[data-glass-toast] { color: var(--lg-ink); background-color: var(--lg-pop); }
+[data-glass-toast][data-glass-off] {
+  background: var(--lg-pop); border: 1px solid var(--lg-hairline);
+  box-shadow: var(--lg-specular), 0 18px 44px rgba(2, 6, 18, 0.45);
+}

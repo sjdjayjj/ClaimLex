@@ -2,16 +2,16 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CaretDown } from '@phosphor-icons/react/dist/csr/CaretDown';
 import { Check } from '@phosphor-icons/react/dist/csr/Check';
+import { GlassSelect as OfficialGlassSelect } from '../components/liquid-glass/glass-select';
 
 /**
- * ClaimLex 玻璃下拉（自研，替代原生 select，2026-12-16）。
- * 原生 select 的弹出菜单不可样式化，与 Liquid Glass 设计语言断裂；
- * 本组件 = 与 .lg-field / GlassDatePicker 同族的蓝调透光字段 +
- * 玻璃浮层菜单（近实色遮盖 + 镜面高光 + 深影，与月历浮层同材质），
- * 选中项 accent 渐变透镜（amber 语义色变体同日期选择器）。
- * 接口与原生 select 等价：value / onChange(value) / options，
- * 键盘 ↑↓/Home/End/Enter/Esc、点外部关闭、浮层防溢出（翻转+贴边），
- * 移动端字段 44px、选项 ≥44px 好点。
+ * ClaimLex 玻璃下拉。
+ * field/modal 档（参数区 6 处 + LLM 配置 1 处）用官方 liquidglass v3.1
+ * GlassSelect（列表与按钮一体拉伸的真折射玻璃，UI SDK 行为层），
+ * 经 .lg-official-select 材质适配压到本项目字段阶梯（36/40px、12px 字、
+ * 统一磨砂、零实时 backdrop-filter），接口保持 value/onChange/options。
+ * compact 档（月历浮层内年/月跳转 2 处）保留自研实现：嵌在月历浮层里
+ * 再开官方顶层浮层会抢焦点/关月历，且 32px 紧凑档官方 h-12 不适配。
  */
 
 export interface GlassSelectOption {
@@ -34,7 +34,24 @@ export interface GlassSelectProps {
   menuMinWidth?: number;
 }
 
-export function GlassSelect({
+export function GlassSelect(props: GlassSelectProps) {
+  const { value, onChange, options, ariaLabel, tone = 'accent', size = 'field', className = '' } = props;
+  if (size === 'compact') return <CompactGlassSelect {...props} />;
+  return (
+    <div className={`lg-official-select lg-official-select-${size}${tone === 'amber' ? ' lg-official-select-amber' : ''} ${className}`}>
+      <OfficialGlassSelect
+        label={ariaLabel ?? '选择'}
+        value={value}
+        onValueChange={(v) => { if (v != null && v !== value) onChange(v); }}
+        options={options}
+        tempo="quick"
+        className="w-full"
+      />
+    </div>
+  );
+}
+
+function CompactGlassSelect({
   value,
   onChange,
   options,

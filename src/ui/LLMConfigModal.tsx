@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { LLMConfig, HeaderItem } from '../services/llmTypes';
 import { PrimaryButton } from './glass';
 import { GlassSelect } from './GlassSelect';
+import { glassAlert, toast } from './feedback';
 import { LLM_PRESETS, testLLMConnection, saveLLMConfig, fixIncompleteApiUrl } from '../services/llmService';
 // Phosphor 按图标导入（dist/csr/*）：只进用到的图标，且可随懒加载 chunk 拆分
 import { X } from '@phosphor-icons/react/dist/csr/X';
@@ -135,11 +136,11 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
   // 保存配置
   const handleSave = () => {
     if (!config.apiUrl.trim()) {
-      alert('请输入完整的 API 调用地址');
+      glassAlert('请输入完整的 API 调用地址');
       return;
     }
     if (!config.model.trim()) {
-      alert('请输入模型名称');
+      glassAlert('请输入模型名称');
       return;
     }
 
@@ -151,6 +152,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
     saveLLMConfig(saveTarget);
     onSave(saveTarget);
     onClose();
+    toast.success('模型配置已保存并生效');
   };
 
   return (

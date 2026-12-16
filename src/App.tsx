@@ -1,5 +1,9 @@
 import React, { Suspense, useState } from 'react';
 import { LoginGate } from './ui/LoginGate';
+// 反馈宿主（官方 Dialog/Toast）懒加载，不进首屏包
+const FeedbackHost = React.lazy(() =>
+  import('./ui/feedback-host').then((m) => ({ default: m.FeedbackHost })),
+);
 import { getSession, logout, ClaimlexSession } from './services/authService';
 import { clearLLMConfigForCurrentUser } from './services/llmService';
 
@@ -47,6 +51,7 @@ export default function App() {
   if (!session) {
     return (
       <div className="lg-app lg-root relative min-h-[100dvh] pb-safe text-slate-100">
+        <Suspense fallback={null}><FeedbackHost /></Suspense>
         <div className="relative z-[1]">
           <LoginGate onLogin={setSession} />
         </div>
@@ -56,6 +61,7 @@ export default function App() {
 
   return (
     <div className="lg-app lg-root relative min-h-[100dvh] pb-safe text-slate-100">
+      <Suspense fallback={null}><FeedbackHost /></Suspense>
       <div className="relative z-[1]">
         <Suspense fallback={<AgentLoading />}>
           <AgentUI

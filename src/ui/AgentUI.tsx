@@ -11,6 +11,7 @@ import { Panel, Tabs, PrimaryButton } from './glass';
 import { ThemeToggle } from './theme';
 import { GlassDatePicker } from './GlassDatePicker';
 import { GlassSelect } from './GlassSelect';
+import { glassAlert } from './feedback';
 import { GlassInput } from '../components/liquid-glass';
 import { LLMConfig, ParsedAnalysisResult, BatchCaseClient } from '../services/llmTypes';
 import { loadLLMConfig, analyzeJudgmentWithLLM } from '../services/llmService';
@@ -495,7 +496,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
     if (files.length === 0) return;
     const invalid = files.find(f => !f.name.toLowerCase().endsWith('.pdf') && f.type !== 'application/pdf');
     if (invalid) {
-      alert('请上传 PDF 格式的银行扣款回单或还款流水清单');
+      glassAlert('请上传 PDF 格式的银行扣款回单或还款流水清单');
       return;
     }
     setIsUploading(true);
@@ -544,7 +545,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
       }
 
       if (mergedNewRecords.length === 0) {
-        alert(failedFiles.length > 0
+        glassAlert(failedFiles.length > 0
           ? `以下回单未探测到格式化扣款明细流水，请核对是否为包含流水号与扣款金额的回单：\n${failedFiles.join('\n')}`
           : '未在上传的 PDF 中探测到格式化扣款明细流水，请核对是否为包含流水号与扣款金额的回单');
         return;
@@ -604,7 +605,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
       triggerRecalculate(currentParams, finalRepayments);
     } catch (err: any) {
       console.error('扣款回单解析失败:', err);
-      alert(`扣款回单解析失败: ${err.message || '文件格式异常'}`);
+      glassAlert(`扣款回单解析失败: ${err.message || '文件格式异常'}`);
     } finally {
       setIsUploading(false);
       setParseProgressText('');
@@ -710,7 +711,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
   const handleFileUpload = async (file: File) => {
     if (!file) return;
     if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
-      alert('请上传 PDF 格式的裁判文书或合同文本');
+      glassAlert('请上传 PDF 格式的裁判文书或合同文本');
       return;
     }
 
@@ -2597,7 +2598,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                 onClick={() => {
                   const log = apiLogRef.current;
                   if (!log.trim()) {
-                    alert('当前暂无可导出的日志内容');
+                    glassAlert('当前暂无可导出的日志内容');
                     return;
                   }
                   const blob = new Blob([log], { type: 'text/plain;charset=utf-8' });
