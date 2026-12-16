@@ -1,10 +1,8 @@
-import type { ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { useIsDark } from './theme';
 import {
-  GlassButton,
   GlassCard,
   GlassTabs,
-  type GlassButtonProps,
   type GlassCardProps,
   type GlassTabOption,
   type GlassTabsProps,
@@ -53,29 +51,52 @@ export function Panel({
   );
 }
 
-export type PrimaryButtonProps = Omit<GlassButtonProps, 'material'> & {
+type ButtonSize = 'sm' | 'md' | 'lg' | 'xl';
+
+const buttonSizes: Record<ButtonSize, string> = {
+  sm: 'h-8 gap-1.5 px-4 text-[13px] [&_svg]:size-3.5',
+  md: 'h-10 gap-2 px-5 text-sm [&_svg]:size-4',
+  lg: 'h-12 gap-2 px-6 text-[15px] [&_svg]:size-[18px]',
+  xl: 'h-16 gap-2.5 px-8 text-lg [&_svg]:size-5',
+};
+
+const buttonBase =
+  'relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full font-semibold whitespace-nowrap select-none outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:shrink-0';
+
+export type PrimaryButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  size?: ButtonSize;
   children?: ReactNode;
 };
 
-/** 主操作按钮：accent 染色的 tinted 玻璃。 */
-export function PrimaryButton({ children, className = '', ...rest }: PrimaryButtonProps) {
+/**
+ * 主操作按钮：静态 accent 纯色胶囊 + 描边镜面高光。
+ * 不用真折射 GlassButton：其画布在弹窗粘性栏滚动/主题切换后会错位，
+ * 浅色下蓝色填充溢出缺角、文字被裁（2026-12-16 用户截图）。
+ * 静态填充形状完整、零实时渲染，双主题一致。
+ */
+export function PrimaryButton({ children, className = '', size = 'md', type = 'button', ...rest }: PrimaryButtonProps) {
   return (
-    <GlassButton material="tinted" className={`lg-primary-glass border border-white/30 bg-[#2f56c4] text-white shadow-[0_12px_32px_rgba(53,99,232,0.5)] ${className}`} {...rest}>
+    <button
+      type={type}
+      className={`${buttonBase} ${buttonSizes[size]} lg-primary-glass border border-white/30 bg-[#2f56c4] text-white shadow-[0_12px_32px_rgba(53,99,232,0.5)] hover:bg-[#3563e8] active:bg-[#274aa8] ${className}`}
+      {...rest}
+    >
       {children}
-    </GlassButton>
+    </button>
   );
 }
 
-export type GhostButtonProps = Omit<GlassButtonProps, 'material'> & {
+export type GhostButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  size?: ButtonSize;
   children?: ReactNode;
 };
 
-/** 次级按钮：clear 玻璃，透出统一磨砂底。 */
-export function GhostButton({ children, className = '', ...rest }: GhostButtonProps) {
+/** 次级按钮：静态磨砂胶囊（同理不用真折射画布）。 */
+export function GhostButton({ children, className = '', size = 'md', type = 'button', ...rest }: GhostButtonProps) {
   return (
-    <GlassButton material="clear" className={className} {...rest}>
+    <button type={type} className={`${buttonBase} ${buttonSizes[size]} lg-ghost-static ${className}`} {...rest}>
       {children}
-    </GlassButton>
+    </button>
   );
 }
 

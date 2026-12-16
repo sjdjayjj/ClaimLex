@@ -636,6 +636,13 @@ html, body {
 
 /* 镜面描边：面板/主按钮/玻璃输入只留上缘受光与边缘细光（无渐变罩）。
    伪元素不进引擎快照，只做视觉高光，不影响折射采样。 */
+/* 静态次级按钮：统一磨砂控件色，双主题走变量 */
+.lg-ghost-static {
+  background: var(--lg-control);
+  color: var(--lg-ink);
+  border: 1px solid var(--lg-hairline);
+}
+
 .lg-panel::after,
 .lg-primary-glass::after,
 .lg-app div[data-glass-host]:has(> input)::after {
