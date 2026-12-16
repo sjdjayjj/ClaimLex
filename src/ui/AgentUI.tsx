@@ -26,7 +26,7 @@ import { DownloadSimple as Download } from '@phosphor-icons/react/dist/csr/Downl
 import { Robot as Bot } from '@phosphor-icons/react/dist/csr/Robot';
 import { Sparkle as Sparkles } from '@phosphor-icons/react/dist/csr/Sparkle';
 import { Scales as Scale } from '@phosphor-icons/react/dist/csr/Scales';
-import { FileText } from '@phosphor-icons/react/dist/csr/FileText';
+import { Flask } from '@phosphor-icons/react/dist/csr/Flask';
 import { Printer } from '@phosphor-icons/react/dist/csr/Printer';
 import { ShieldCheck } from '@phosphor-icons/react/dist/csr/ShieldCheck';
 import { TrendUp as TrendingUp } from '@phosphor-icons/react/dist/csr/TrendUp';
@@ -49,14 +49,12 @@ import { Users } from '@phosphor-icons/react/dist/csr/Users';
 import { UserCheck } from '@phosphor-icons/react/dist/csr/UserCheck';
 import { MagnifyingGlass as Search } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
 import { Buildings as Building2 } from '@phosphor-icons/react/dist/csr/Buildings';
-import { Stack as Layers } from '@phosphor-icons/react/dist/csr/Stack';
 import { Receipt } from '@phosphor-icons/react/dist/csr/Receipt';
 import { CheckSquare } from '@phosphor-icons/react/dist/csr/CheckSquare';
 import { Square } from '@phosphor-icons/react/dist/csr/Square';
 import { Funnel as Filter } from '@phosphor-icons/react/dist/csr/Funnel';
 import { Trash as Trash2 } from '@phosphor-icons/react/dist/csr/Trash';
 import { PlusCircle } from '@phosphor-icons/react/dist/csr/PlusCircle';
-import { CreditCard } from '@phosphor-icons/react/dist/csr/CreditCard';
 import { SignOut as LogOut } from '@phosphor-icons/react/dist/csr/SignOut';
 import { X } from '@phosphor-icons/react/dist/csr/X';
 
@@ -1167,7 +1165,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                   className="inline-flex w-full min-w-0 justify-center items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold leading-tight text-center bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition-all shadow-sm"
                   title="载入普通单一案件判决书示例"
                 >
-                  <FileText className="w-3.5 h-3.5 shrink-0 text-blue-400" /> 单一案件样例
+                  <Flask className="w-3.5 h-3.5 shrink-0 text-blue-400" /> 单一案件样例
                 </button>
 
                 <button
@@ -1175,7 +1173,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                   className="inline-flex w-full min-w-0 justify-center items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold leading-tight text-center bg-blue-950 text-blue-300 border border-blue-700/60 hover:bg-blue-900/80 transition-all shadow-sm"
                   title="载入包含《原告诉讼请求附表》的批量案件裁判文书示例（含多位借款人）"
                 >
-                  <Layers className="w-3.5 h-3.5 shrink-0 text-indigo-400" /> 载入批量案件附表样例 (消金系列案)
+                  <Flask className="w-3.5 h-3.5 shrink-0 text-indigo-400" /> 载入批量案件附表样例 (消金系列案)
                 </button>
 
                 <button
@@ -1183,7 +1181,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                   className="inline-flex w-full min-w-0 justify-center items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold leading-tight text-center bg-emerald-950 text-emerald-300 border border-emerald-700/60 hover:bg-emerald-900/80 transition-all shadow-sm"
                   title="载入银行个人贷款扣款回单明细流水示例（秦某 25.87万元借款扣款表）"
                 >
-                  <Receipt className="w-3.5 h-3.5 shrink-0 text-emerald-400" /> 载入扣款回单流水样例
+                  <Flask className="w-3.5 h-3.5 shrink-0 text-emerald-400" /> 载入扣款回单流水样例
                 </button>
 
                 <input
@@ -1205,7 +1203,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                   className="inline-flex w-full min-w-0 justify-center items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold leading-tight text-center bg-emerald-900/60 hover:bg-emerald-800 text-emerald-200 border border-emerald-700/60 transition-all shadow-sm"
                   title="独立上传并提取行内《个人贷款扣款回单》PDF 表格流水（多协议号案件可一次选中多份回单，每个协议号一份，系统将按协议号分账）"
                 >
-                  <CreditCard className="w-3.5 h-3.5 shrink-0 text-emerald-400" /> 导入扣款明细 (PDF，可多选)
+                  <FileUp className="w-3.5 h-3.5 shrink-0 text-emerald-400" /> 导入扣款明细 (PDF，可多选)
                 </button>
               </div>
 
