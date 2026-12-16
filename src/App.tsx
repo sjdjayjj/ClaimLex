@@ -47,7 +47,6 @@ export default function App() {
   if (!session) {
     return (
       <div className="lg-app lg-root relative min-h-[100dvh] pb-safe text-slate-100">
-        <div className="lg-aurora" aria-hidden="true" />
         <div className="relative z-[1]">
           <LoginGate onLogin={setSession} />
         </div>
@@ -57,7 +56,6 @@ export default function App() {
 
   return (
     <div className="lg-app lg-root relative min-h-[100dvh] pb-safe text-slate-100">
-      <div className="lg-aurora" aria-hidden="true" />
       <div className="relative z-[1]">
         <Suspense fallback={<AgentLoading />}>
           <AgentUI

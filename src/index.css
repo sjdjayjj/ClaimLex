@@ -5,7 +5,7 @@
 /* ============================================================
    ClaimLex Liquid Glass 设计系统（深色单主题）
    业务代码继续使用 slate/blue 语义类名，本层把它们映射为
-   玻璃材质：透光磨砂面（surface）/ 控件档（control）/
+   玻璃材质：统一磨砂面（surface）/ 控件档（control）/
    内凹字段档（field）/ accent 渐变。选择器统一加 .lg-app
    前缀提高特异性，覆盖 Tailwind 工具类而不改业务 className。
    ============================================================ */
@@ -14,13 +14,19 @@
   --lg-accent: #3563e8;
   --lg-accent-2: #4a72c9;
   --lg-ink: #eef2fb;
-  --lg-surface: rgba(27, 42, 77, 0.40);
-  --lg-control: rgba(148, 178, 255, 0.10);
-  --lg-field: rgba(16, 26, 52, 0.42);
-  --lg-hairline: rgba(165, 196, 255, 0.16);
+  /* 统一磨砂色阶（2026-12-16 用户决定：去极光渐变，同一磨砂色系
+     只靠明度分层）：底 < 字段(内凹) < 低面板 < 面板 < 浮层 < 控件 */
+  --lg-bg: #0c1322;
+  --lg-field: #0a101e;
+  --lg-surface-low: #121c31;
+  --lg-surface: #17223c;
+  --lg-pop: #182540;
+  --lg-control: #223154;
+  --lg-control-hover: #283a63;
+  --lg-hairline: rgba(165, 196, 255, 0.18);
   /* 镜面内高光：上缘受光、下缘微反光、左右缘细光，模拟玻璃厚度 */
   --lg-specular:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
     inset 0 -1px 0 rgba(255, 255, 255, 0.04),
     inset 1px 0 0 rgba(255, 255, 255, 0.05),
     inset -1px 0 0 rgba(255, 255, 255, 0.05);
@@ -44,34 +50,11 @@ body {
   /* 全站等宽数字：金额/利率/日期/天数列位对齐（tabular-nums） */
   font-variant-numeric: tabular-nums;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  background-color: #050914;
+  background-color: var(--lg-bg);
   color: var(--lg-ink);
   min-height: 100dvh;
 }
 
-/* 极光氛围层：必须是真实 DOM 元素（App.tsx 的 .lg-aurora），
-   玻璃引擎的 DOM 快照不绘制 ::before/::after，伪元素光晕
-   玻璃折射不到、只会采样到近黑底色。绝对定位铺满根容器，
-   fixed 合成层铺满视口，滚动不重绘。 */
-.lg-aurora {
-  position: fixed;
-  inset: 0;
-  height: 100dvh;
-  pointer-events: none;
-  /* 合成层隔离：滚动时极光不重绘（2026-12-16 卡顿修复）。
-     静态预渲染：多层 radial-gradient 直接画柔焦光晕，无 filter:blur
-     实时计算、无动画，栅格化一次后只做合成（2026-12-16 去实时化） */
-  transform: translateZ(0);
-  contain: strict;
-  background:
-    radial-gradient(58rem 38rem at 12% -6%, rgba(53, 99, 232, 0.58), transparent 62%),
-    radial-gradient(50rem 34rem at 88% 2%, rgba(124, 92, 246, 0.48), transparent 60%),
-    radial-gradient(46rem 36rem at 50% 44%, rgba(74, 114, 201, 0.34), transparent 64%),
-    radial-gradient(44rem 40rem at 80% 96%, rgba(34, 178, 196, 0.34), transparent 62%),
-    radial-gradient(38rem 30rem at 2% 88%, rgba(53, 99, 232, 0.40), transparent 60%),
-    linear-gradient(168deg, #0c1738 0%, #071026 46%, #050914 100%);
-  background-size: 100% 100%;
-}
 
 ::selection {
   background: rgba(53, 99, 232, 0.55);
@@ -82,10 +65,10 @@ body {
   flex-shrink: 0;
 }
 
-/* 根容器透明，不遮氛围层 */
+/* 根容器：统一磨砂底色 */
 .lg-app .lg-root,
 .lg-root {
-  background: transparent;
+  background: var(--lg-bg);
 }
 
 /* ---------- 材质覆盖层 ---------- */
@@ -96,9 +79,7 @@ body {
 .lg-app .bg-slate-900\/80,
 .lg-app .bg-slate-900\/90,
 .lg-app .bg-slate-900\/95 {
-  background:
-    linear-gradient(145deg, rgba(165, 196, 255, 0.10), rgba(165, 196, 255, 0.02) 42%, rgba(53, 99, 232, 0.05)),
-    var(--lg-surface);
+  background: var(--lg-surface);
   box-shadow: var(--lg-specular), var(--lg-shadow);
 }
 
@@ -107,9 +88,7 @@ body {
 .lg-app .bg-slate-900\/40,
 .lg-app .bg-slate-900\/50,
 .lg-app .bg-slate-900\/60 {
-  background:
-    linear-gradient(145deg, rgba(165, 196, 255, 0.08), rgba(165, 196, 255, 0.01) 45%, rgba(53, 99, 232, 0.04)),
-    rgba(23, 31, 53, 0.34);
+  background: var(--lg-surface-low);
   box-shadow: var(--lg-specular), var(--lg-shadow);
 }
 
@@ -120,9 +99,7 @@ body {
 .lg-app .bg-slate-800\/90,
 .lg-app .bg-slate-700,
 .lg-app .bg-slate-600 {
-  background:
-    linear-gradient(160deg, rgba(196, 218, 255, 0.10), rgba(196, 218, 255, 0.02) 55%),
-    var(--lg-control);
+  background: var(--lg-control);
   box-shadow: var(--lg-specular), 0 6px 18px rgba(2, 6, 18, 0.28);
 }
 
@@ -132,17 +109,13 @@ body {
 .lg-app .bg-slate-950\/40,
 .lg-app .bg-slate-950\/60,
 .lg-app .bg-slate-950\/80 {
-  background:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.22), rgba(165, 196, 255, 0.03)),
-    var(--lg-field);
+  background: var(--lg-field);
   box-shadow: var(--lg-field-shadow);
 }
 
 /* 近实色浮层（悬浮面板等）保留遮盖力 */
 .lg-app .bg-slate-950\/95 {
-  background:
-    linear-gradient(160deg, rgba(165, 196, 255, 0.07), rgba(165, 196, 255, 0.01) 45%),
-    rgba(8, 13, 28, 0.84);
+  background: var(--lg-pop);
   box-shadow: var(--lg-specular), var(--lg-shadow);
 }
 
@@ -171,9 +144,7 @@ body {
 /* 主操作：bg-blue-600/500 实色 → accent 玻璃渐变（/10 等染色档走语义色面） */
 .lg-app .bg-blue-600,
 .lg-app .bg-blue-500 {
-  background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.02) 48%, rgba(0, 0, 0, 0.10)),
-    linear-gradient(135deg, var(--lg-accent-2), var(--lg-accent));
+  background: var(--lg-accent);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.35),
     inset 0 -1px 0 rgba(0, 0, 0, 0.18),
@@ -181,9 +152,7 @@ body {
 }
 
 .lg-app .hover\:bg-blue-500:hover {
-  background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.04) 48%, rgba(0, 0, 0, 0.06)),
-    linear-gradient(135deg, #5b83d6, #4570e8);
+  background: #4570e8;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.42),
     inset 0 -1px 0 rgba(0, 0, 0, 0.14),
@@ -192,9 +161,7 @@ body {
 
 /* 开关选中档同样走 accent */
 .lg-app .peer:checked ~ .peer-checked\:bg-blue-600 {
-  background-image:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.02) 48%),
-    linear-gradient(135deg, var(--lg-accent-2), var(--lg-accent));
+  background-color: var(--lg-accent);
 }
 
 /* hover:bg-slate-* → 亮一档玻璃 */
@@ -205,9 +172,7 @@ body {
 .lg-app .hover\:bg-slate-800\/50:hover,
 .lg-app .hover\:bg-slate-900\/60:hover,
 .lg-app .hover\:bg-slate-900\/70:hover {
-  background:
-    linear-gradient(160deg, rgba(196, 218, 255, 0.14), rgba(196, 218, 255, 0.03) 55%),
-    rgba(148, 178, 255, 0.16);
+  background: var(--lg-control-hover);
   box-shadow: var(--lg-specular), 0 6px 18px rgba(2, 6, 18, 0.28);
 }
 
@@ -265,76 +230,18 @@ body {
   box-shadow: var(--lg-specular), 0 8px 22px rgba(2, 6, 18, 0.32);
 }
 
-/* 渐变面：色标改为半透明玻璃色，补磨砂与高光 */
+/* 原渐变面统一压平为磨砂色（accent 按钮/语义面保留各自纯色） */
 .lg-app .bg-gradient-to-r,
 .lg-app .bg-gradient-to-br,
 .lg-app .bg-gradient-to-b {
+  background-image: none;
   box-shadow: var(--lg-specular), var(--lg-shadow);
 }
-
-.lg-app .from-slate-900 {
-  --tw-gradient-from: rgba(23, 31, 53, 0.58) var(--tw-gradient-from-position);
-  --tw-gradient-to: rgba(23, 31, 53, 0) var(--tw-gradient-to-position);
-  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
-}
-
-.lg-app .via-blue-950 {
-  --tw-gradient-to: rgba(23, 37, 84, 0) var(--tw-gradient-to-position);
-  --tw-gradient-stops: var(--tw-gradient-from), rgba(23, 37, 84, 0.52) var(--tw-gradient-via-position), var(--tw-gradient-to);
-}
-
-.lg-app .to-indigo-950 {
-  --tw-gradient-to: rgba(30, 27, 75, 0.55) var(--tw-gradient-to-position);
-}
-
-.lg-app .from-slate-950\/90 {
-  --tw-gradient-from: rgba(8, 13, 28, 0.72) var(--tw-gradient-from-position);
-  --tw-gradient-to: rgba(8, 13, 28, 0) var(--tw-gradient-to-position);
-  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
-}
-
-.lg-app .to-blue-950\/30 {
-  --tw-gradient-to: rgba(23, 37, 84, 0.30) var(--tw-gradient-to-position);
-}
-
-.lg-app .from-red-950\/60 {
-  --tw-gradient-from: rgba(69, 10, 10, 0.55) var(--tw-gradient-from-position);
-  --tw-gradient-to: rgba(69, 10, 10, 0) var(--tw-gradient-to-position);
-  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
-}
-
-.lg-app .to-red-900\/40 {
-  --tw-gradient-to: rgba(127, 29, 29, 0.38) var(--tw-gradient-to-position);
-}
-
-.lg-app .from-blue-600 {
-  --tw-gradient-from: var(--lg-accent-2) var(--tw-gradient-from-position);
-  --tw-gradient-to: rgba(74, 114, 201, 0) var(--tw-gradient-to-position);
-  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
-}
-
-.lg-app .via-indigo-600 {
-  --tw-gradient-to: rgba(53, 99, 232, 0) var(--tw-gradient-to-position);
-  --tw-gradient-stops: var(--tw-gradient-from), var(--lg-accent) var(--tw-gradient-via-position), var(--tw-gradient-to);
-}
-
-.lg-app .to-indigo-600 {
-  --tw-gradient-to: var(--lg-accent) var(--tw-gradient-to-position);
-}
-
-.lg-app .hover\:from-blue-500:hover {
-  --tw-gradient-from: #5b83d6 var(--tw-gradient-from-position);
-  --tw-gradient-to: rgba(91, 131, 214, 0) var(--tw-gradient-to-position);
-  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
-}
-
-.lg-app .hover\:to-indigo-500:hover {
-  --tw-gradient-to: #4570e8 var(--tw-gradient-to-position);
-}
-
-.lg-app .hover\:to-indigo-400:hover {
-  --tw-gradient-to: #5b83d6 var(--tw-gradient-to-position);
-}
+.lg-app .from-slate-900 { background-color: var(--lg-surface); }
+.lg-app .from-slate-950\/90 { background-color: var(--lg-surface-low); }
+.lg-app .from-red-950\/60 { background-color: rgba(69, 10, 10, 0.55); }
+.lg-app .from-blue-600 { background-color: var(--lg-accent); }
+.lg-app .hover\:from-blue-500:hover { background-color: #4570e8; }
 
 /* ---------- 控件 ---------- */
 
@@ -365,9 +272,7 @@ body {
 .lg-app input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]),
 .lg-app select,
 .lg-app textarea {
-  background:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.22), rgba(165, 196, 255, 0.03)),
-    var(--lg-field);
+  background: var(--lg-field);
   border-color: var(--lg-hairline);
   box-shadow: var(--lg-field-shadow);
   transition:
@@ -393,7 +298,7 @@ body {
 }
 
 .lg-app select option {
-  background-color: #0b1226;
+  background-color: var(--lg-pop);
   color: var(--lg-ink);
 }
 
@@ -426,9 +331,7 @@ body {
 .lg-app input[type="range"]::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 999px;
-  background:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.30), rgba(165, 196, 255, 0.06)),
-    rgba(148, 178, 255, 0.16);
+  background: #1a2745;
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(165, 196, 255, 0.12);
 }
 
@@ -440,9 +343,7 @@ body {
   margin-top: -6px;
   border-radius: 999px;
   border: 1px solid rgba(196, 218, 255, 0.55);
-  background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.02) 50%),
-    linear-gradient(135deg, var(--lg-accent-2), var(--lg-accent));
+  background: var(--lg-accent);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
     0 4px 12px rgba(53, 99, 232, 0.45);
@@ -451,16 +352,14 @@ body {
 .lg-app input[type="range"]::-moz-range-track {
   height: 6px;
   border-radius: 999px;
-  background:
-    linear-gradient(180deg, rgba(0, 0, 0, 0.30), rgba(165, 196, 255, 0.06)),
-    rgba(148, 178, 255, 0.16);
+  background: #1a2745;
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(165, 196, 255, 0.12);
 }
 
 .lg-app input[type="range"]::-moz-range-progress {
   height: 6px;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--lg-accent-2), var(--lg-accent));
+  background: var(--lg-accent);
 }
 
 .lg-app input[type="range"]::-moz-range-thumb {
@@ -468,9 +367,7 @@ body {
   height: 17px;
   border-radius: 999px;
   border: 1px solid rgba(196, 218, 255, 0.55);
-  background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.02) 50%),
-    linear-gradient(135deg, var(--lg-accent-2), var(--lg-accent));
+  background: var(--lg-accent);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.45),
     0 4px 12px rgba(53, 99, 232, 0.45);
@@ -483,9 +380,7 @@ body {
 
 /* 表格：表头玻璃（sticky 时遮盖滚动行）、行 hover 微亮 */
 .lg-app thead[class*="bg-slate-"] {
-  background:
-    linear-gradient(180deg, rgba(165, 196, 255, 0.08), rgba(165, 196, 255, 0.01)),
-    rgba(13, 20, 40, 0.97);
+  background: #111b30;
   /* 去实时化：sticky 表头不再 backdrop-filter，近实色静态磨砂遮盖滚动行 */
   box-shadow: inset 0 -1px 0 var(--lg-hairline);
 }
@@ -626,16 +521,12 @@ html, body {
 
 /* ---------- 降级 ---------- */
 
-/* 减少透明度：材质转实色，关氛围层与磨砂 */
+/* 减少透明度：材质本已实色，仅关磨砂 */
 @media (prefers-reduced-transparency: reduce) {
   :root {
-    --lg-surface: #131c33;
-    --lg-control: #1b2745;
-    --lg-field: #0a1122;
-  }
-
-  .lg-aurora {
-    display: none;
+    --lg-surface: #17223c;
+    --lg-control: #223154;
+    --lg-field: #0a101e;
   }
 
   .lg-app *,
@@ -648,11 +539,11 @@ html, body {
   .lg-app .bg-slate-900\/40,
   .lg-app .bg-slate-900\/50,
   .lg-app .bg-slate-900\/60 {
-    background: #101830;
+    background: var(--lg-surface-low);
   }
 
   .lg-app .bg-slate-950\/95 {
-    background: #0a1122;
+    background: var(--lg-pop);
   }
 
   .lg-app .fixed.inset-0 {
@@ -684,10 +575,6 @@ html, body {
   body {
     background: #fff !important;
     color: #000 !important;
-  }
-
-  .lg-aurora {
-    display: none !important;
   }
 
   .lg-app *,
@@ -723,7 +610,7 @@ html, body {
   outline-offset: 2px;
 }
 
-/* 镜面高光叠加：面板/主按钮/玻璃输入的上缘受光与边缘细光。
+/* 镜面描边：面板/主按钮/玻璃输入只留上缘受光与边缘细光（无渐变罩）。
    伪元素不进引擎快照，只做视觉高光，不影响折射采样。 */
 .lg-panel::after,
 .lg-primary-glass::after,
@@ -733,9 +620,6 @@ html, body {
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03) 34%, transparent 55%),
-    linear-gradient(115deg, rgba(165, 196, 255, 0.10), transparent 42%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.38),
     inset 0 -1px 0 rgba(255, 255, 255, 0.10),
@@ -743,10 +627,6 @@ html, body {
     inset -1px 0 0 rgba(255, 255, 255, 0.12);
 }
 
-.lg-primary-glass::after {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.06) 42%, rgba(0, 0, 0, 0.10) 100%);
-}
 
 /* ---------- 统一字段档 + 玻璃日期选择器（2026-12-15 UI polish） ----------
    参数网格全部字段（number/select/日期）共用同一高度/圆角/材质/聚焦光环：
@@ -766,11 +646,9 @@ html, body {
   appearance: none;
   -webkit-appearance: none;
   padding-right: 30px;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a5c4ff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"),
-    linear-gradient(180deg, rgba(0, 0, 0, 0.22), rgba(165, 196, 255, 0.03));
-  background-repeat: no-repeat, no-repeat;
-  background-position: right 10px center, center;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a5c4ff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
   background-color: var(--lg-field);
   cursor: pointer;
   text-overflow: ellipsis;
@@ -795,7 +673,7 @@ html, body {
 }
 .lg-app input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
-/* 日期字段：与 .lg-field 同高同圆角，蓝调透光 + 镜面高光 */
+/* 日期字段：与 .lg-field 同高同圆角，统一磨砂 + 镜面描边 */
 .lg-app .lg-date-field {
   display: flex;
   align-items: center;
@@ -805,7 +683,6 @@ html, body {
   padding: 0 4px 0 10px;
   border-radius: 10px;
   border: 1px solid var(--lg-hairline);
-  background-image: linear-gradient(180deg, rgba(165, 196, 255, 0.10), rgba(165, 196, 255, 0.02) 45%, rgba(0, 0, 0, 0.14));
   background-color: var(--lg-field);
   box-shadow: var(--lg-specular), var(--lg-field-shadow);
   box-sizing: border-box;
@@ -854,8 +731,7 @@ html, body {
   z-index: 60;
   border-radius: 18px;
   border: 1px solid rgba(165, 196, 255, 0.28);
-  background-image: linear-gradient(160deg, rgba(165, 196, 255, 0.14), rgba(165, 196, 255, 0.03) 42%, rgba(53, 99, 232, 0.06));
-  background-color: rgba(10, 17, 36, 0.97);
+  background-color: var(--lg-pop);
   /* 去实时化：浮层近实色静态磨砂，不做 backdrop-filter 实时模糊 */
   box-shadow: var(--lg-specular), 0 28px 64px rgba(2, 6, 18, 0.62), 0 8px 24px rgba(2, 6, 18, 0.45);
   animation: lg-date-pop-in 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -888,7 +764,7 @@ html, body {
   color: #fff;
   appearance: none;
   -webkit-appearance: none;
-  background-color: rgba(16, 26, 52, 0.55);
+  background-color: var(--lg-field);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%23a5c4ff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 7px center;
@@ -912,23 +788,19 @@ html, body {
   outline-offset: -2px;
 }
 .lg-app .lg-date-pop-amber .lg-date-cell:focus-visible { outline-color: rgba(245, 180, 60, 0.95); }
-/* 选中：accent 渐变透镜 */
+/* 选中：accent 纯色透镜 */
 .lg-app .lg-date-cell-selected,
 .lg-app .lg-date-cell-selected:hover {
   color: #fff;
   font-weight: 700;
-  background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.04) 48%, rgba(0, 0, 0, 0.12)),
-    linear-gradient(135deg, var(--lg-accent-2), var(--lg-accent));
+  background: var(--lg-accent);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.2), 0 6px 16px rgba(53, 99, 232, 0.5);
 }
 .lg-app .lg-date-cell-selected-amber,
 .lg-app .lg-date-cell-selected-amber:hover {
   color: #2a1a02;
   font-weight: 700;
-  background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.06) 48%, rgba(0, 0, 0, 0.08)),
-    linear-gradient(135deg, #fbbf24, #d97706);
+  background: #e8a33d;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 6px 16px rgba(217, 119, 6, 0.45);
 }
 .lg-app .lg-date-cell-today { box-shadow: inset 0 0 0 1px rgba(91, 131, 214, 0.65); color: #c4daff; font-weight: 600; }
@@ -1002,8 +874,8 @@ html, body {
 }
 
 /* ---------- 玻璃下拉 GlassSelect（2026-12-16，替代原生 select） ----------
-   字段与 .lg-field / .lg-date-field 同族：蓝调透光 + 镜面高光 + 内凹影；
-   浮层与月历浮层同材质：近实色玻璃 + blur26 + 深影；选中 accent 渐变透镜。 */
+   字段与 .lg-field / .lg-date-field 同族：统一磨砂 + 镜面描边 + 内凹影；
+   浮层与月历浮层同材质：近实色玻璃 + blur26 + 深影；选中 accent 纯色透镜。 */
 .lg-app .lg-select-btn {
   display: flex;
   align-items: center;
@@ -1012,7 +884,6 @@ html, body {
   padding: 0 10px;
   border-radius: 10px;
   border: 1px solid var(--lg-hairline);
-  background-image: linear-gradient(180deg, rgba(165, 196, 255, 0.10), rgba(165, 196, 255, 0.02) 45%, rgba(0, 0, 0, 0.14));
   background-color: var(--lg-field);
   box-shadow: var(--lg-specular), var(--lg-field-shadow);
   color: #fff;
@@ -1053,8 +924,7 @@ html, body {
   padding: 6px;
   border-radius: 16px;
   border: 1px solid rgba(165, 196, 255, 0.28);
-  background-image: linear-gradient(160deg, rgba(165, 196, 255, 0.14), rgba(165, 196, 255, 0.03) 42%, rgba(53, 99, 232, 0.06));
-  background-color: rgba(10, 17, 36, 0.97);
+  background-color: var(--lg-pop);
   /* 去实时化：浮层近实色静态磨砂，不做 backdrop-filter 实时模糊 */
   box-shadow: var(--lg-specular), 0 28px 64px rgba(2, 6, 18, 0.62), 0 8px 24px rgba(2, 6, 18, 0.45);
   animation: lg-date-pop-in 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -1089,9 +959,7 @@ html, body {
 .lg-app .lg-select-option-selected:focus-visible {
   color: #fff;
   font-weight: 600;
-  background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.04) 48%, rgba(0, 0, 0, 0.12)),
-    linear-gradient(135deg, var(--lg-accent-2), var(--lg-accent));
+  background: var(--lg-accent);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.2), 0 6px 16px rgba(53, 99, 232, 0.5);
 }
 .lg-app .lg-select-option-selected-amber,
@@ -1099,9 +967,7 @@ html, body {
 .lg-app .lg-select-option-selected-amber:focus-visible {
   color: #2a1a02;
   font-weight: 600;
-  background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.06) 48%, rgba(0, 0, 0, 0.08)),
-    linear-gradient(135deg, #fbbf24, #d97706);
+  background: #e8a33d;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 6px 16px rgba(217, 119, 6, 0.45);
 }
 @media (max-width: 640px) {
@@ -1117,15 +983,11 @@ html, body {
 
 /* ---------- 弹窗粘性栏/面板：近实色，不透字（2026-12-16 闪屏修复） ---------- */
 .lg-app .lg-modal-panel {
-  background:
-    linear-gradient(160deg, rgba(165, 196, 255, 0.08), rgba(165, 196, 255, 0.01) 45%),
-    rgba(15, 24, 48, 0.96);
+  background: #16223d;
   box-shadow: var(--lg-specular), 0 30px 80px rgba(2, 6, 18, 0.6);
 }
 .lg-app .lg-modal-bar {
-  background:
-    linear-gradient(180deg, rgba(165, 196, 255, 0.07), rgba(165, 196, 255, 0.01)),
-    rgba(16, 26, 52, 0.97);
+  background: #182641;
   box-shadow: var(--lg-specular);
 }
 /* 加载骨架：与 hero 同容器同材质，淡入防首帧闪变 */
@@ -1133,7 +995,7 @@ html, body {
   animation: lg-fade-in 0.25s ease both;
 }
 .lg-skeleton-block {
-  background: linear-gradient(145deg, rgba(165, 196, 255, 0.10), rgba(165, 196, 255, 0.03) 45%, rgba(53, 99, 232, 0.05)), rgba(27, 42, 77, 0.40);
+  background: var(--lg-surface);
   box-shadow: var(--lg-specular), var(--lg-shadow);
 }
 @keyframes lg-fade-in {
@@ -1141,11 +1003,9 @@ html, body {
   to { opacity: 1; }
 }
 /* 大面板宿主：去掉上游 fallback 的 backdrop-saturate（大面积 backdrop 每帧重绘，
-   2026-12-16 卡顿根因）；静态镜面渐变兜底，真折射就绪后引擎透明化宿主。 */
+   2026-12-16 卡顿根因）；统一磨砂色兜底，真折射就绪后引擎透明化宿主。 */
 .lg-app .lg-panel {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  background:
-    linear-gradient(145deg, rgba(165, 196, 255, 0.10), rgba(165, 196, 255, 0.02) 42%, rgba(53, 99, 232, 0.05)),
-    rgba(27, 42, 77, 0.34);
+  background: var(--lg-surface);
 }

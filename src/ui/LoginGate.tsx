@@ -39,10 +39,6 @@ export const LoginGate: React.FC<LoginGateProps> = ({ onLogin }) => {
 
   return (
     <div className="lg-root min-h-[100dvh] flex items-start sm:items-center justify-center p-4 py-8 sm:py-4 relative overflow-x-hidden">
-      {/* 背景光斑 */}
-      <div className="absolute -top-32 -right-32 w-[28rem] h-[28rem] bg-blue-500/30 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-32 -left-32 w-[28rem] h-[28rem] bg-violet-500/25 rounded-full blur-3xl pointer-events-none" />
-
       <div className="relative z-10 w-full max-w-md">
         <div className="text-center mb-6 sm:mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-blue-400/15 border border-blue-300/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_28px_rgba(53,99,232,0.35)] mb-4">
@@ -73,7 +69,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({ onLogin }) => {
               value={username}
               onChange={e => setUsername(e.target.value)}
               placeholder="请输入用户名"
-              className="w-full bg-[rgba(51,80,156,0.38)] text-white"
+              className="w-full bg-[#101b33] text-white"
             />
           </div>
 
@@ -91,7 +87,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({ onLogin }) => {
               value={password}
               onChange={e => setPassword(e.target.value)}
               placeholder="请输入密码"
-              className="w-full bg-[rgba(51,80,156,0.38)] text-white"
+              className="w-full bg-[#101b33] text-white"
             />
           </div>
 

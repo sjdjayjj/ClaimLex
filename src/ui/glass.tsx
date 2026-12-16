@@ -18,7 +18,7 @@ import {
 export type PanelProps = GlassCardProps;
 
 /**
- * 玻璃面板。tint 0.30 / blur 8 / saturation 2.0 / tintColor #1b2a4d，边缘镜面线 borderAlpha 0.55，
+ * 玻璃面板。tint 0.30 / blur 8 / saturation 1.15（统一磨砂底，无极光可饱和） / tintColor #1b2a4d，边缘镜面线 borderAlpha 0.55，
  * 默认 rounded-3xl（className 带 rounded-* 时以调用方为准）。
  * 额外带 Tailwind 3 可生成的 fallback 类：上游 fallback 用的是
  * Tailwind 4 变量简写（bg-white/(--glass-card-tint) 等），
@@ -38,8 +38,8 @@ export function Panel({
     <GlassCard
       tint={tint}
       blur={blur}
-      optics={{ saturation: 2.0, tintColor: '#1b2a4d', borderColor: '#c4daff', borderAlpha: 0.55, outlineColor: '#a5c4ff', outlineAlpha: 0.28, ...optics }}
-      className={`lg-panel ${corners} border border-white/20 bg-[rgba(27,42,77,0.30)] text-slate-100 shadow-[0_24px_60px_rgba(2,6,18,0.5)] ${className}`}
+      optics={{ saturation: 1.15, tintColor: '#1b2a4d', borderColor: '#c4daff', borderAlpha: 0.55, outlineColor: '#a5c4ff', outlineAlpha: 0.28, ...optics }}
+      className={`lg-panel ${corners} border border-white/20 bg-[#17223c] text-slate-100 shadow-[0_24px_60px_rgba(2,6,18,0.5)] ${className}`}
       {...rest}
     >
       {children}
@@ -64,7 +64,7 @@ export type GhostButtonProps = Omit<GlassButtonProps, 'material'> & {
   children?: ReactNode;
 };
 
-/** 次级按钮：clear 玻璃，透出背景氛围。 */
+/** 次级按钮：clear 玻璃，透出统一磨砂底。 */
 export function GhostButton({ children, className = '', ...rest }: GhostButtonProps) {
   return (
     <GlassButton material="clear" className={className} {...rest}>

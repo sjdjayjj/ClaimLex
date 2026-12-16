@@ -1022,9 +1022,6 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
 
         {/* 顶部现代化控制台 Header */}
         <Panel className="relative overflow-hidden p-4 sm:p-8">
-          <div className="absolute -top-24 -right-24 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none" />
-
           <div className="relative z-10 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
             <div className="space-y-3 min-w-0 lg:max-w-[640px]">
               <div className="flex flex-wrap items-center gap-2.5">
