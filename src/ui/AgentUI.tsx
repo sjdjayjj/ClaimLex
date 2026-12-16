@@ -1469,7 +1469,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                     {/* 客户列表表格 */}
                     <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/80 max-h-80 overflow-y-auto shadow-inner">
                       <table className="w-full text-left text-xs text-slate-300">
-                        <thead className="bg-slate-900/95 text-slate-400 border-b border-slate-800 text-[11px] sticky top-0 z-10 backdrop-blur-sm">
+                        <thead className="bg-slate-900/95 text-slate-400 border-b border-slate-800 text-[11px] sticky top-0 z-10">
                           <tr>
                             <th className="hidden md:table-cell px-3.5 py-2.5 text-center">状态</th>
                             <th className="hidden sm:table-cell px-3.5 py-2.5">序号</th>
@@ -1678,7 +1678,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                     {/* 还款明细表格 */}
                     <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/80 max-h-72 overflow-y-auto shadow-inner">
                       <table className="w-full text-left text-xs text-slate-300">
-                        <thead className="bg-slate-900/95 text-slate-400 border-b border-slate-800 text-[11px] sticky top-0 z-10 backdrop-blur-sm">
+                        <thead className="bg-slate-900/95 text-slate-400 border-b border-slate-800 text-[11px] sticky top-0 z-10">
                           <tr>
                             <th className="px-3.5 py-2.5 text-center w-12">参与算息</th>
                             <th className="px-3.5 py-2.5 hidden sm:table-cell">序号</th>
@@ -2567,7 +2567,11 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
         <React.Suspense fallback={null}>
       <LLMConfigModal
         isOpen={isConfigOpen}
-        onClose={() => setIsConfigOpen(false)}
+        onClose={() => {
+          setIsConfigOpen(false);
+          // 弹窗卸载后触发玻璃引擎重拍背景快照，消除 backdrop 重绘残影（同 GlucoFit 解法）
+          requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+        }}
         config={llmConfig}
         onSave={(newCfg) => setLlmConfig(newCfg)}
       />
@@ -2576,7 +2580,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
 
       {/* 模型 API 原始输出悬浮窗（实时流日志：请求事件 / 思考过程 / JSON 正文 / 用量 / 错误） */}
       {showApiPanel && (
-        <div className="fixed bottom-2 right-2 sm:bottom-6 sm:right-6 z-40 flex flex-col rounded-2xl bg-slate-950/95 border border-slate-700 shadow-2xl backdrop-blur-md overflow-hidden w-[calc(100vw-1rem)] sm:w-[min(720px,calc(100vw-3rem))] h-[min(480px,calc(100dvh-1rem))] sm:h-[min(560px,calc(100dvh-1rem))]">
+        <div className="fixed bottom-2 right-2 sm:bottom-6 sm:right-6 z-40 flex flex-col rounded-2xl bg-slate-950/95 border border-slate-700 shadow-2xl overflow-hidden w-[calc(100vw-1rem)] sm:w-[min(720px,calc(100vw-3rem))] h-[min(480px,calc(100dvh-1rem))] sm:h-[min(560px,calc(100dvh-1rem))]">
           {/* 标题栏 */}
           <div className="flex items-center justify-between gap-3 px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 shrink-0">
             <div className="flex items-center gap-2 min-w-0">

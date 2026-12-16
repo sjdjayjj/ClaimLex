@@ -45,7 +45,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({ onLogin }) => {
 
       <div className="relative z-10 w-full max-w-md">
         <div className="text-center mb-6 sm:mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-blue-400/15 border border-blue-300/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_28px_rgba(53,99,232,0.35)] backdrop-blur-md mb-4">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-blue-400/15 border border-blue-300/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_10px_28px_rgba(53,99,232,0.35)] mb-4">
             <Scale className="w-9 h-9 text-blue-400" />
           </div>
           <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">

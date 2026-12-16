@@ -39,7 +39,7 @@ export function Panel({
       tint={tint}
       blur={blur}
       optics={{ saturation: 2.0, tintColor: '#1b2a4d', borderColor: '#c4daff', borderAlpha: 0.55, outlineColor: '#a5c4ff', outlineAlpha: 0.28, ...optics }}
-      className={`lg-panel ${corners} border border-white/20 bg-[rgba(27,42,77,0.30)] text-slate-100 backdrop-blur-[8px] backdrop-saturate-[2] shadow-[0_24px_60px_rgba(2,6,18,0.5)] ${className}`}
+      className={`lg-panel ${corners} border border-white/20 bg-[rgba(27,42,77,0.30)] text-slate-100 shadow-[0_24px_60px_rgba(2,6,18,0.5)] ${className}`}
       {...rest}
     >
       {children}
