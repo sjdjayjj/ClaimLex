@@ -1364,7 +1364,13 @@ html.light .lg-official-select-amber button[data-glass-host] { color: #b45309; }
    空状态也会盖住顶栏右组按钮吃掉点击（2026-12-17 用户实测打印/关于/账号无反应，
    elementFromPoint 量测命中 section.group/toaster）。区域整体穿透，
    只有 toast 本体与其按钮可点，hover 暂停/滑动/关闭不受影响。 */
-[class*="group/toaster"] { height: var(--toast-front-height, 64px); min-height: 56px; pointer-events: none !important; }
+/* toast 本体默认贴右上角，会盖住顶栏右组按钮（2026-12-17 量测：toast 显示期间
+   打印/关于/账号中心点命中 toast）。区域下移到顶栏下方：桌面顶栏高 40、
+   移动两行高 96。 */
+[class*="group/toaster"] { top: 64px !important; height: var(--toast-front-height, 64px); min-height: 56px; pointer-events: none !important; }
+@media (max-width: 640px) {
+  [class*="group/toaster"] { top: 116px !important; }
+}
 [class*="group/toaster"] [data-glass-toast],
 [class*="group/toaster"] button { pointer-events: auto; }
 [class*="group/toaster"][data-listed] { height: auto; min-height: 120px; }
@@ -1373,6 +1379,8 @@ html.light .lg-official-select-amber button[data-glass-host] { color: #b45309; }
   backdrop-filter: none !important;
 }
 [data-glass-toast] { color: var(--lg-ink); background-color: var(--lg-pop); }
+/* 官方 RangeSlider 默认 max-w-md，配置弹窗内拉满字段宽 */
+.lg-glass-slider > div { max-width: none; }
 [data-glass-toast][data-glass-off] {
   background: var(--lg-pop); border: 1px solid var(--lg-hairline);
   box-shadow: var(--lg-specular), 0 18px 44px rgba(2, 6, 18, 0.45);

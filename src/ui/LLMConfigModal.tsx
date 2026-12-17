@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { LLMConfig, HeaderItem } from '../services/llmTypes';
 import { PrimaryButton } from './glass';
 import { GlassSelect } from './GlassSelect';
+import { GlassSwitch, GlassCheckbox, GlassRangeSlider } from './glass-controls';
 import { glassAlert, toast } from './feedback';
 import { LLM_PRESETS, testLLMConnection, saveLLMConfig, fixIncompleteApiUrl } from '../services/llmService';
 // Phosphor 按图标导入（dist/csr/*）：只进用到的图标，且可随懒加载 chunk 拆分
@@ -406,15 +407,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                       推荐开启。由本地 Node.js 开发服务代发请求，解决部分官方接口在前端浏览器中的 CORS 跨域拦截与网络握手问题。
                     </div>
                   </div>
-                  <label className="relative inline-flex items-center cursor-pointer ml-3 shrink-0 py-2.5 -my-2.5">
-                    <input
-                      type="checkbox"
-                      checked={config.useLocalProxy !== false}
-                      onChange={e => setConfig({ ...config, useLocalProxy: e.target.checked })}
-                      className="sr-only peer"
-                    />
-                    <div className="relative w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 peer-checked:after:border-white after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
-                  </label>
+                  <span className="ml-3 shrink-0"><GlassSwitch title="本地代理转发" checked={config.useLocalProxy !== false} onChange={(v) => setConfig({ ...config, useLocalProxy: v })} /></span>
                 </div>
 
                 {/* 采样温度 */}
@@ -423,15 +416,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                     <span>推理温度 (Temperature)</span>
                     <span className="font-mono text-blue-400">{config.temperature} (法务提取建议 0.0 - 0.2)</span>
                   </div>
-                  <input
-                    type="range"
-                    min="0"
-                    max="1"
-                    step="0.05"
-                    value={config.temperature}
-                    onChange={e => setConfig({ ...config, temperature: parseFloat(e.target.value) })}
-                    className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-blue-500"
-                  />
+                  <GlassRangeSlider label="推理温度" min={0} max={1} step={0.05} value={config.temperature} onChange={(v) => setConfig({ ...config, temperature: v })} />
                 </div>
 
                 {/* 深度思考开关 (DeepSeek thinking) */}
@@ -447,17 +432,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                       开启后模型先推理再输出，批量附表提取更准但耗时明显更长；关闭后直接输出 JSON，速度大幅提升。长文书超时可尝试关闭。
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={config.enableThinking !== false}
-                    onClick={() => setConfig({ ...config, enableThinking: config.enableThinking === false })}
-                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors before:absolute before:-inset-y-2.5 before:inset-x-0 before:content-[''] ${config.enableThinking === false ? 'bg-slate-700' : 'bg-blue-600'}`}
-                  >
-                    <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${config.enableThinking === false ? 'translate-x-1' : 'translate-x-6'}`}
-                    />
-                  </button>
+                  <GlassSwitch title="深度思考模式" checked={config.enableThinking !== false} onChange={(v) => setConfig({ ...config, enableThinking: v })} />
                 </div>
 
                 {/* 自定义 Headers 列表 */}
@@ -482,12 +457,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                     <div className="space-y-2">
                       {config.customHeaders.map((item, idx) => (
                         <div key={idx} className="flex flex-wrap items-center gap-2">
-                          <input
-                            type="checkbox"
-                            checked={item.enabled}
-                            onChange={e => handleUpdateHeader(idx, 'enabled', e.target.checked)}
-                            className="h-4 w-4 shrink-0 rounded border-slate-700 bg-slate-900 text-blue-600"
-                          />
+                          <GlassCheckbox title="启用此 Header" checked={item.enabled} onChange={(v) => handleUpdateHeader(idx, 'enabled', v)} />
                           <input
                             type="text"
                             placeholder="Header Name (例如 X-Custom-Auth)"

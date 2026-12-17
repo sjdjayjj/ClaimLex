@@ -11,6 +11,7 @@ import { Panel, PrimaryButton } from './glass';
 import { ThemeToggle } from './theme';
 import { GlassDatePicker } from './GlassDatePicker';
 import { GlassSelect } from './GlassSelect';
+import { GlassCheckbox } from './glass-controls';
 import { glassAlert } from './feedback';
 import { GlassInput } from '../components/liquid-glass';
 import {
@@ -1725,12 +1726,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                                 }`}
                               >
                                 <td className="px-2 py-2.5 text-center" onClick={(e) => e.stopPropagation()}>
-                                  <input
-                                    type="checkbox"
-                                    checked={isSelected}
-                                    onChange={() => handleToggleRepayment(r.id)}
-                                    className="w-4 h-4 rounded bg-slate-900 border-slate-700 text-emerald-600 focus:ring-0 cursor-pointer"
-                                  />
+                                  <GlassCheckbox title="计入清算" color="#059669" checked={isSelected} onChange={() => handleToggleRepayment(r.id)} />
                                 </td>
                                 <td className="px-2 py-2.5 text-slate-400 font-mono hidden sm:table-cell">{idx + 1}</td>
                                 <td className="px-2 py-2.5 font-mono font-medium text-slate-200 hidden md:table-cell">
