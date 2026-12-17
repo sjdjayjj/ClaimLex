@@ -453,33 +453,6 @@ html, body {
 }
 
 @media (max-width: 640px) {
-  /* 主导航分段：等宽铺满、标签换行，不再横向截断 */
-  .lg-nav-tabs > * {
-    width: 100%;
-    max-width: 100%;
-  }
-
-  .lg-nav-tabs button {
-    flex: 1 1 0;
-    min-width: 0;
-    padding-inline: 4px;
-    gap: 4px;
-    white-space: nowrap;
-    line-height: 1.3;
-    font-size: 11px;
-  }
-
-  .lg-nav-tabs button svg {
-    width: 14px;
-    height: 14px;
-  }
-
-  .lg-nav-tabs button span {
-    min-width: 0;
-    text-align: center;
-    overflow-wrap: anywhere;
-  }
-
   /* 弹窗与字段不超视口 */
   .lg-app .fixed.inset-0 > * {
     min-width: 0;
@@ -1306,9 +1279,6 @@ html.light .lg-app div[data-glass-host] > input:-webkit-autofill:active {
 html.light .lg-app .bg-\[rgba\(51\,80\,156\,0\.38\)\] { background-color: rgba(255, 255, 255, 0.85); }
 
 /* 分段导航：选中透镜 accent 实色，文字双主题皆白；未选中浅色档 */
-.lg-app .lg-nav-tabs button:has(> [data-glass-highlight]) { color: #fff; }
-html.light .lg-app .lg-nav-tabs button:not(:has(> [data-glass-highlight])) { color: #51648a; }
-html.light .lg-app .lg-nav-tabs button:not(:has(> [data-glass-highlight])):hover { color: #16233c; }
 
 /* 镜面描边浅色档：上缘白光保留，侧缘改蓝灰细线 */
 html.light .lg-panel::after,
@@ -1433,32 +1403,9 @@ html.light .lg-official-select-amber button[data-glass-host] { color: #b45309; }
   .lg-app .lg-select-btn > span { line-height: 1.35; }
 }
 
-/* ---------- 布局整齐度（2026-12-16） ----------
-   主导航分段等宽铺满：三段同宽、左右边缘与面板内容区对齐
-   （此前桌面 116/140/140 参差且右侧大片空置；移动端规则在上方媒体查询内同义）。 */
-.lg-app .lg-nav-tabs > * {
-  width: 100%;
-  max-width: 100%;
-}
-.lg-app .lg-nav-tabs button {
-  flex: 1 1 0;
-  min-width: 0;
-}
-
-/* ---------- 顶栏化（2026-12-16 第二轮） ----------
-   磨砂实色 sticky 顶栏：零 backdrop-filter（性能红线），滚动时实色遮盖内容。
-   桌面宽屏（xl）导航居中紧凑分段 432px 三等分；窄屏导航整行三等分（上方规则）。 */
-.lg-app .lg-topbar {
-  background: var(--lg-surface);
-  border: 1px solid var(--lg-hairline);
-  box-shadow: var(--lg-specular), 0 18px 44px rgba(2, 6, 18, 0.45);
-}
-@media (min-width: 1280px) {
-  .lg-app .lg-topbar .lg-nav-tabs {
-    width: 432px;
-    flex: 0 1 432px;
-  }
-}
+/* ---------- 顶栏（2026-12-17 去悬浮） ----------
+   GlucoFit 式页面顶部一行：无卡片容器、不吸顶，滚动随页面走。
+   「关于」菜单复用 .lg-select-menu 静态磨砂材质（零 backdrop-filter）。 */
 @media print {
   .lg-app .lg-topbar { display: none !important; }
 }

@@ -7,7 +7,7 @@ import { cleanDocumentText } from '../parser/textCleaner';
 const LLMConfigModal = React.lazy(() =>
   import('./LLMConfigModal').then((m) => ({ default: m.LLMConfigModal })),
 );
-import { Panel, Tabs, PrimaryButton } from './glass';
+import { Panel, PrimaryButton } from './glass';
 import { ThemeToggle } from './theme';
 import { GlassDatePicker } from './GlassDatePicker';
 import { GlassSelect } from './GlassSelect';
@@ -23,7 +23,6 @@ import { FileArrowUp as FileUp } from '@phosphor-icons/react/dist/csr/FileArrowU
 import { CircleNotch as Loader2 } from '@phosphor-icons/react/dist/csr/CircleNotch';
 import { CheckCircle as CheckCircle2 } from '@phosphor-icons/react/dist/csr/CheckCircle';
 import { DownloadSimple as Download } from '@phosphor-icons/react/dist/csr/DownloadSimple';
-import { Robot as Bot } from '@phosphor-icons/react/dist/csr/Robot';
 import { Sparkle as Sparkles } from '@phosphor-icons/react/dist/csr/Sparkle';
 import { Scales as Scale } from '@phosphor-icons/react/dist/csr/Scales';
 import { Flask } from '@phosphor-icons/react/dist/csr/Flask';
@@ -347,6 +346,25 @@ export interface AgentUIProps {
 
 export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) => {
   const [activeTab, setActiveTab] = useState<'agent' | 'rates' | 'guide'>('agent');
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const aboutRef = useRef<HTMLDivElement>(null);
+  const aboutBtnRef = useRef<HTMLButtonElement>(null);
+  // 「关于」菜单：点击外部 / Esc 关闭（Esc 后焦点回按钮）
+  useEffect(() => {
+    if (!aboutOpen) return;
+    const onPointer = (e: PointerEvent) => {
+      if (aboutRef.current && !aboutRef.current.contains(e.target as Node)) setAboutOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setAboutOpen(false); aboutBtnRef.current?.focus(); }
+    };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [aboutOpen]);
   const [inputText, setInputText] = useState('');
   const [isParsing, setIsParsing] = useState(false);
   const [parseProgressText, setParseProgressText] = useState<string>('');
@@ -1017,81 +1035,114 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
   };
 
   return (
-    <div className="lg-root min-h-screen text-slate-100 p-3 sm:p-6 lg:p-8 font-sans">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div className="lg-root min-h-screen text-slate-100 px-3 pt-3 pb-6 sm:px-6 sm:pt-4 sm:pb-8 lg:px-8 font-sans">
+      <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
 
-        {/* 顶栏（2026-12-16 顶栏化）：左 logo / 中分段导航（窄屏落第二行三等分）/ 右操作组。
-            磨砂实色 sticky，零 backdrop-filter；打印隐藏。原 hero 徽章/大标题/说明按用户要求移除。 */}
-        <header className="lg-topbar print:hidden relative sm:sticky sm:top-4 z-40 rounded-3xl px-3 py-2.5 sm:px-4 sm:py-3 xl:flex xl:h-16 xl:items-center xl:py-0">
-          <div className="flex w-full flex-wrap items-center gap-x-2 gap-y-2.5 sm:gap-x-3">
-            {/* 左：logo tile + 产品名（参考 GlucoFit 顶栏排布） */}
-            <div className="order-1 flex shrink-0 items-center gap-2.5">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-blue-600 text-white shadow-[0_8px_20px_rgba(53,99,232,0.45)] sm:h-10 sm:w-10">
-                <Scale className="h-5 w-5" />
+        {/* 顶栏（2026-12-17 去悬浮）：GlucoFit 式页面顶部一行，无卡片容器、不吸顶，
+            滚动随页面走不遮挡；左 logo（点击回主控台），右短胶囊操作组。
+            利率/规则收进「关于」下拉，主控台为默认页不再设导航钮。打印隐藏。 */}
+        <header className="lg-topbar print:hidden relative z-40 flex flex-wrap items-center gap-x-2 gap-y-2">
+          {/* 左：logo tile + 产品名，点击回主控台 */}
+          <button
+            type="button"
+            onClick={() => { setActiveTab('agent'); setAboutOpen(false); }}
+            title="回主控台"
+            aria-label="ClaimLex，回主控台"
+            className="order-1 flex shrink-0 items-center gap-2.5 rounded-full pr-1 text-left"
+          >
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-blue-600 text-white shadow-[0_8px_20px_rgba(53,99,232,0.45)] sm:h-10 sm:w-10">
+              <Scale className="h-5 w-5" />
+            </span>
+            <span className="text-lg font-extrabold tracking-tight text-white sm:text-xl">ClaimLex</span>
+          </button>
+
+          {/* 右：操作组（主题/模型/打印/关于/账号，短胶囊等高 h-10，移动触控 44） */}
+          <ThemeToggle className="order-2 ml-auto !w-11 shrink-0 !rounded-full sm:order-2 sm:!w-10" />
+          {/* 大模型配置入口按钮（只留图标+模型名+状态点） */}
+          <button
+            onClick={() => setIsConfigOpen(true)}
+            className={`relative order-4 inline-flex h-10 min-w-0 flex-1 max-sm:basis-[calc(100%-160px)] items-center justify-center gap-1.5 rounded-full border px-3 text-sm font-medium shadow-lg transition-all sm:order-3 sm:max-w-[240px] sm:flex-none sm:justify-start ${
+              !llmConfig.apiKey
+                ? 'bg-amber-500/20 border-amber-500/50 text-amber-300 hover:bg-amber-500/30'
+                : 'bg-slate-800/90 border-slate-700/80 text-slate-200 hover:bg-slate-700'
+            }`}
+            title="配置大模型 API 地址、密钥及参数"
+          >
+            <Settings2 className="w-4 h-4 shrink-0 text-blue-400" />
+            <span className="min-w-0 truncate">{llmConfig.model || '未设置'}</span>
+            {!llmConfig.apiKey ? (
+              <span className="px-1.5 py-[3px] rounded-md text-[10px] leading-none font-semibold whitespace-nowrap bg-amber-400 text-slate-950">
+                需配置 Key
               </span>
-              <span className="text-lg font-extrabold tracking-tight text-white sm:text-xl">ClaimLex</span>
-            </div>
+            ) : (
+              <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
+            )}
+          </button>
 
-            {/* 中：主导航分段（桌面宽屏居中紧凑，窄屏/移动整行三等分） */}
-            <nav className="lg-nav-tabs order-6 w-full xl:order-2 xl:mx-auto xl:w-auto" aria-label="主导航">
-              <Tabs
-                aria-label="主导航"
-                size="md"
-                value={activeTab}
-                onValueChange={(v) => setActiveTab(v as typeof activeTab)}
-                options={[
-                  { value: 'agent', label: 'AI 主控台', icon: <Bot className="w-4 h-4" /> },
-                  { value: 'rates', label: '利率数据中心', icon: <Database className="w-4 h-4" /> },
-                  { value: 'guide', label: '裁判规则说明', icon: <HelpCircle className="w-4 h-4" /> },
-                ]}
-              />
-            </nav>
+          <button
+            onClick={() => window.print()}
+            className="order-5 inline-flex h-10 w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-slate-700/60 bg-slate-800/80 px-0 text-sm font-medium text-slate-200 shadow-lg transition-all hover:bg-slate-700/80 sm:order-4 sm:w-auto sm:px-3.5"
+            title="打印底稿"
+            aria-label="打印底稿"
+          >
+            <Printer className="w-4 h-4 text-slate-400" />
+            <span className="hidden sm:inline">打印底稿</span>
+          </button>
 
-            {/* 右：操作组（主题/模型/打印/账号，等高 h-10，移动触控 44） */}
-            {/* 深浅主题切换（system/light/dark 三态，同 GlucoFit） */}
-            <ThemeToggle className="order-2 ml-auto !w-11 shrink-0 sm:!w-10 xl:order-3 xl:ml-0" />
-              {/* 大模型配置入口按钮 */}
-              <button
-                onClick={() => setIsConfigOpen(true)}
-                className={`relative order-5 inline-flex w-full min-w-0 items-center justify-center gap-2 h-10 rounded-xl border px-4 text-sm font-medium shadow-lg transition-all sm:order-3 sm:w-auto sm:max-w-[300px] sm:justify-start xl:order-4 ${
-                  !llmConfig.apiKey
-                    ? 'bg-amber-500/20 border-amber-500/50 text-amber-300 hover:bg-amber-500/30'
-                    : 'bg-slate-800/90 border-slate-700/80 text-slate-200 hover:bg-slate-700'
-                }`}
-                title="配置大模型 API 地址、密钥及参数"
-              >
-                <Settings2 className="w-4 h-4 text-blue-400" />
-                <span className="min-w-0 truncate">模型: {llmConfig.model || '未设置'}</span>
-                {!llmConfig.apiKey ? (
-                  <span className="px-1.5 py-[3px] rounded-md text-[10px] leading-none font-semibold whitespace-nowrap bg-amber-400 text-slate-950">
-                    需配置 Key
-                  </span>
-                ) : (
-                  <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                )}
-              </button>
-
-              <button
-                onClick={() => window.print()}
-                className="order-3 inline-flex h-10 w-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-slate-700/60 bg-slate-800/80 px-0 text-sm font-medium text-slate-200 shadow-lg transition-all hover:bg-slate-700/80 sm:order-4 sm:w-auto sm:px-4 xl:order-5"
-                title="打印底稿"
-                aria-label="打印底稿"
-              >
-                <Printer className="w-4 h-4 text-slate-400" />
-                <span className="hidden sm:inline">打印底稿</span>
-              </button>
-
-              {onLogout && (
+          {/* 关于：利率数据中心 / 裁判规则说明 */}
+          <div ref={aboutRef} className="relative order-6 shrink-0 sm:order-5">
+            <button
+              ref={aboutBtnRef}
+              type="button"
+              onClick={() => setAboutOpen((v) => !v)}
+              aria-haspopup="menu"
+              aria-expanded={aboutOpen}
+              title="关于：利率数据中心、裁判规则说明"
+              className={`inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium shadow-lg transition-all ${
+                activeTab !== 'agent'
+                  ? 'border-transparent bg-blue-600 text-white hover:bg-blue-500'
+                  : 'border-slate-700/60 bg-slate-800/80 text-slate-200 hover:bg-slate-700/80'
+              }`}
+            >
+              <Info className="w-4 h-4" />
+              关于
+              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${aboutOpen ? 'rotate-180' : ''}`} />
+            </button>
+            {aboutOpen && (
+              <div role="menu" aria-label="关于" className="lg-select-menu absolute right-0 top-full z-50 mt-2 w-52">
                 <button
-                  onClick={onLogout}
-                  className="order-4 inline-flex h-10 w-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-slate-700/60 bg-slate-800/80 px-0 text-sm font-medium text-slate-200 shadow-lg transition-all hover:border-red-800/60 hover:bg-red-900/40 sm:order-5 sm:w-auto sm:px-4 xl:order-6"
-                  title={sessionUsername ? `当前用户：${sessionUsername}，点击退出登录` : '退出登录'}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => { setActiveTab('rates'); setAboutOpen(false); }}
+                  className={`lg-select-option ${activeTab === 'rates' ? 'lg-select-option-selected' : ''}`}
                 >
-                  <LogOut className="w-4 h-4 text-slate-400" />
-                  <span className="hidden sm:inline">{sessionUsername || '退出登录'}</span>
+                  <Database className="w-4 h-4 shrink-0" />
+                  利率数据中心
                 </button>
-              )}
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => { setActiveTab('guide'); setAboutOpen(false); }}
+                  className={`lg-select-option ${activeTab === 'guide' ? 'lg-select-option-selected' : ''}`}
+                >
+                  <HelpCircle className="w-4 h-4 shrink-0" />
+                  裁判规则说明
+                </button>
+              </div>
+            )}
           </div>
+
+          {onLogout && (
+            <button
+              onClick={onLogout}
+              className="order-3 inline-flex h-10 w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-slate-700/60 bg-slate-800/80 px-0 text-sm font-medium text-slate-200 shadow-lg transition-all hover:border-red-800/60 hover:bg-red-900/40 sm:order-6 sm:w-auto sm:px-3.5"
+              title={sessionUsername ? `当前用户：${sessionUsername}，点击退出登录` : '退出登录'}
+              aria-label={sessionUsername ? `当前用户：${sessionUsername}，点击退出登录` : '退出登录'}
+            >
+              <LogOut className="w-4 h-4 text-slate-400" />
+              <span className="hidden max-w-[120px] truncate sm:inline">{sessionUsername || '退出登录'}</span>
+            </button>
+          )}
         </header>
 
         {/* 异常错误提示卡片 */}
