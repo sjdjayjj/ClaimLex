@@ -1051,7 +1051,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
           {/* 大模型配置入口按钮（只留图标+模型名+状态点） */}
           <button
             onClick={() => setIsConfigOpen(true)}
-            className={`relative order-4 inline-flex h-10 min-w-0 flex-1 max-sm:basis-[calc(100%-160px)] items-center justify-center gap-1.5 rounded-full border px-3 text-sm font-medium shadow-lg transition-all sm:order-3 sm:max-w-[240px] sm:flex-none sm:justify-start ${
+            className={`relative order-4 inline-flex h-11 min-w-0 flex-1 max-sm:basis-[calc(100%-104px)] items-center justify-center gap-1.5 rounded-full border px-3 text-sm font-medium shadow-lg transition-all sm:order-3 sm:h-10 sm:max-w-[240px] sm:flex-none sm:justify-start ${
               !llmConfig.apiKey
                 ? 'bg-amber-500/20 border-amber-500/50 text-amber-300 hover:bg-amber-500/30'
                 : 'bg-slate-800/90 border-slate-700/80 text-slate-200 hover:bg-slate-700'
@@ -1071,7 +1071,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
 
           <button
             onClick={() => window.print()}
-            className="order-5 inline-flex h-10 w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-slate-700/60 bg-slate-800/80 px-0 text-sm font-medium text-slate-200 shadow-lg transition-all hover:bg-slate-700/80 sm:order-4 sm:w-auto sm:px-3.5"
+            className="order-5 inline-flex h-11 w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-slate-700/60 bg-slate-800/80 px-0 text-sm font-medium text-slate-200 shadow-lg transition-all hover:bg-slate-700/80 sm:order-4 sm:h-10 sm:w-auto sm:px-3.5"
             title="打印底稿"
             aria-label="打印底稿"
           >
@@ -1085,11 +1085,11 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
               <GlassDropdownMenuTrigger
                 title="关于：利率数据中心、裁判规则说明"
                 aria-label="关于"
-                className={`!px-3.5 font-medium shadow-lg ${activeTab !== 'agent' ? '!border-transparent !bg-blue-600 !text-white hover:!bg-blue-500' : 'border-slate-700/60 bg-slate-800/80 text-slate-200 hover:bg-slate-700/80 dark:border-slate-700/60 dark:bg-slate-800/80 dark:text-slate-200'}`}
+                className={`max-sm:!h-11 max-sm:w-11 max-sm:!px-0 max-sm:justify-center !px-3.5 font-medium shadow-lg ${activeTab !== 'agent' ? '!border-transparent !bg-blue-600 !text-white hover:!bg-blue-500' : 'border-slate-700/60 bg-slate-800/80 text-slate-200 hover:bg-slate-700/80 dark:border-slate-700/60 dark:bg-slate-800/80 dark:text-slate-200'}`}
               >
                 <Info className="w-4 h-4" />
-                关于
-                <ChevronDown className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">关于</span>
+                <ChevronDown className="hidden h-3.5 w-3.5 sm:block" />
               </GlassDropdownMenuTrigger>
               <GlassDropdownMenuContent align="end" className="w-52">
                 <GlassDropdownMenuItem onSelect={() => setActiveTab('rates')} className={activeTab === 'rates' ? 'font-semibold' : ''}>
@@ -1107,7 +1107,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
           {onLogout && (
             <button
               onClick={onLogout}
-              className="order-3 inline-flex h-10 w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-slate-700/60 bg-slate-800/80 px-0 text-sm font-medium text-slate-200 shadow-lg transition-all hover:border-red-800/60 hover:bg-red-900/40 sm:order-6 sm:w-auto sm:px-3.5"
+              className="order-3 inline-flex h-11 w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-slate-700/60 bg-slate-800/80 px-0 text-sm font-medium text-slate-200 shadow-lg transition-all hover:border-red-800/60 hover:bg-red-900/40 sm:order-6 sm:h-10 sm:w-auto sm:px-3.5"
               title={sessionUsername ? `当前用户：${sessionUsername}，点击退出登录` : '退出登录'}
               aria-label={sessionUsername ? `当前用户：${sessionUsername}，点击退出登录` : '退出登录'}
             >

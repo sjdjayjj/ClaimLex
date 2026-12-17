@@ -145,7 +145,10 @@ export function GlassDialog(props: GlassDialogProps) {
       </AlertDialog>
     )
   }
-  const { alert: _, children, modal = true, ...options } = props
+  // Local patch (ClaimLex, 2026-12-17): the alert branch returned above, but TS does not
+  // narrow this union on the optional `alert` discriminant, so `modal` errors (TS2339).
+  // Cast to the non-alert variant; runtime behaviour is unchanged.
+  const { alert: _, children, modal = true, ...options } = props as Extract<GlassDialogProps, { alert?: false }>
   return (
     <Dialog modal={modal} {...options}>
       <Modal.Provider value={modal}>{children}</Modal.Provider>

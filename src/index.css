@@ -294,7 +294,7 @@ body {
 
 .lg-app input::placeholder,
 .lg-app textarea::placeholder {
-  color: rgba(148, 178, 255, 0.45);
+  color: rgba(175, 198, 238, 0.72);
 }
 
 .lg-app select option {
@@ -564,7 +564,7 @@ html, body {
 }
 
 /* 占位字对比度（深色玻璃字段） */
-.lg-app input::placeholder, .lg-app textarea::placeholder { color: rgba(175, 198, 238, 0.58); }
+.lg-app input::placeholder, .lg-app textarea::placeholder { color: rgba(175, 198, 238, 0.72); }
 
 /* ---------- 真玻璃宿主修正 ----------
    .lg-app 字段档会给 GlassInput 内部原生 input 涂上近黑字段面，
@@ -1061,7 +1061,7 @@ html.light .lg-app .text-slate-500,
 html.light .lg-app .text-slate-500\/70 { color: #68799c; }
 html.light .lg-app .text-white { color: #16233c; }
 html.light .lg-app .hover\:text-white:hover { color: #0e1a30; }
-html.light .lg-app .placeholder-slate-500::placeholder { color: #8494b3; }
+html.light .lg-app .placeholder-slate-500::placeholder { color: #54688f; }
 
 /* 实色 accent/语义面上的白字保留 */
 html.light .lg-app .bg-blue-600.text-white,
@@ -1198,7 +1198,7 @@ html.light .lg-app .border-white\/30 { border-color: rgba(255, 255, 255, 0.35); 
 
 /* ---------- 控件/浮层浅色档 ---------- */
 html.light .lg-app input::placeholder,
-html.light .lg-app textarea::placeholder { color: rgba(90, 112, 152, 0.62); }
+html.light .lg-app textarea::placeholder { color: rgba(74, 96, 138, 0.88); }
 html.light .lg-app input[type="date"]::-webkit-calendar-picker-indicator,
 html.light .lg-app input[type="time"]::-webkit-calendar-picker-indicator,
 html.light .lg-app input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: none; }
