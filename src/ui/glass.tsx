@@ -1,17 +1,11 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { useIsDark } from './theme';
-import {
-  GlassCard,
-  GlassTabs,
-  type GlassCardProps,
-  type GlassTabOption,
-  type GlassTabsProps,
-} from '../components/liquid-glass';
+import { GlassCard, type GlassCardProps } from '../components/liquid-glass';
 
 /**
  * ClaimLex Liquid Glass 包装层：把上游玻璃组件的默认参数
  * 固定为本项目设计系统（深浅双主题统一磨砂，accent #3563e8），
- * 业务代码只用 Panel / PrimaryButton / GhostButton / Tabs。
+ * 业务代码只用 Panel / PrimaryButton / GhostButton。
  */
 
 export type PanelProps = GlassCardProps;
@@ -99,16 +93,3 @@ export function GhostButton({ children, className = '', size = 'md', type = 'but
     </button>
   );
 }
-
-export type TabsProps<T extends string> = GlassTabsProps<T>;
-
-/** 分段选择：选中透镜为 accent 色，默认 lg 尺寸。 */
-export function Tabs<T extends string>({
-  highlightClassName = 'bg-[#3563e8]',
-  size = 'lg',
-  ...rest
-}: TabsProps<T>) {
-  return <GlassTabs<T> highlightClassName={highlightClassName} size={size} {...rest} />;
-}
-
-export type { GlassTabOption };

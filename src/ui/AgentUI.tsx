@@ -13,6 +13,12 @@ import { GlassDatePicker } from './GlassDatePicker';
 import { GlassSelect } from './GlassSelect';
 import { glassAlert } from './feedback';
 import { GlassInput } from '../components/liquid-glass';
+import {
+  GlassDropdownMenu,
+  GlassDropdownMenuContent,
+  GlassDropdownMenuItem,
+  GlassDropdownMenuTrigger,
+} from '../components/liquid-glass/glass-dropdown-menu';
 import { LLMConfig, ParsedAnalysisResult, BatchCaseClient } from '../services/llmTypes';
 import { loadLLMConfig, analyzeJudgmentWithLLM } from '../services/llmService';
 import { parseRepaymentReceiptFromText, SAMPLE_REPAYMENT_RECEIPT, normalizeDate } from '../parser/repaymentReceiptParser';
@@ -56,6 +62,8 @@ import { Trash as Trash2 } from '@phosphor-icons/react/dist/csr/Trash';
 import { PlusCircle } from '@phosphor-icons/react/dist/csr/PlusCircle';
 import { SignOut as LogOut } from '@phosphor-icons/react/dist/csr/SignOut';
 import { X } from '@phosphor-icons/react/dist/csr/X';
+import { Check } from '@phosphor-icons/react/dist/csr/Check';
+import { Crosshair } from '@phosphor-icons/react/dist/csr/Crosshair';
 
 const SAMPLE_JUDGMENT = `【民事判决书摘录（广东省高级人民法院典型金融借贷案例）】
 案号：（2023）粤民终1268号
@@ -346,25 +354,6 @@ export interface AgentUIProps {
 
 export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) => {
   const [activeTab, setActiveTab] = useState<'agent' | 'rates' | 'guide'>('agent');
-  const [aboutOpen, setAboutOpen] = useState(false);
-  const aboutRef = useRef<HTMLDivElement>(null);
-  const aboutBtnRef = useRef<HTMLButtonElement>(null);
-  // 「关于」菜单：点击外部 / Esc 关闭（Esc 后焦点回按钮）
-  useEffect(() => {
-    if (!aboutOpen) return;
-    const onPointer = (e: PointerEvent) => {
-      if (aboutRef.current && !aboutRef.current.contains(e.target as Node)) setAboutOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { setAboutOpen(false); aboutBtnRef.current?.focus(); }
-    };
-    document.addEventListener('pointerdown', onPointer);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('pointerdown', onPointer);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [aboutOpen]);
   const [inputText, setInputText] = useState('');
   const [isParsing, setIsParsing] = useState(false);
   const [parseProgressText, setParseProgressText] = useState<string>('');
@@ -1045,7 +1034,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
           {/* 左：logo tile + 产品名，点击回主控台 */}
           <button
             type="button"
-            onClick={() => { setActiveTab('agent'); setAboutOpen(false); }}
+            onClick={() => setActiveTab('agent')}
             title="回主控台"
             aria-label="ClaimLex，回主控台"
             className="order-1 flex shrink-0 items-center gap-2.5 rounded-full pr-1 text-left"
@@ -1089,47 +1078,29 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
             <span className="hidden sm:inline">打印底稿</span>
           </button>
 
-          {/* 关于：利率数据中心 / 裁判规则说明 */}
-          <div ref={aboutRef} className="relative order-6 shrink-0 sm:order-5">
-            <button
-              ref={aboutBtnRef}
-              type="button"
-              onClick={() => setAboutOpen((v) => !v)}
-              aria-haspopup="menu"
-              aria-expanded={aboutOpen}
-              title="关于：利率数据中心、裁判规则说明"
-              className={`inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium shadow-lg transition-all ${
-                activeTab !== 'agent'
-                  ? 'border-transparent bg-blue-600 text-white hover:bg-blue-500'
-                  : 'border-slate-700/60 bg-slate-800/80 text-slate-200 hover:bg-slate-700/80'
-              }`}
-            >
-              <Info className="w-4 h-4" />
-              关于
-              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${aboutOpen ? 'rotate-180' : ''}`} />
-            </button>
-            {aboutOpen && (
-              <div role="menu" aria-label="关于" className="lg-select-menu absolute right-0 top-full z-50 mt-2 w-52">
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => { setActiveTab('rates'); setAboutOpen(false); }}
-                  className={`lg-select-option ${activeTab === 'rates' ? 'lg-select-option-selected' : ''}`}
-                >
+          {/* 关于：利率数据中心 / 裁判规则说明（官方 GlassDropdownMenu，2026-12-17 全站控件审计换入） */}
+          <div className="order-6 shrink-0 sm:order-5">
+            <GlassDropdownMenu>
+              <GlassDropdownMenuTrigger
+                title="关于：利率数据中心、裁判规则说明"
+                aria-label="关于"
+                className={`!px-3.5 font-medium shadow-lg ${activeTab !== 'agent' ? '!border-transparent !bg-blue-600 !text-white hover:!bg-blue-500' : 'border-slate-700/60 bg-slate-800/80 text-slate-200 hover:bg-slate-700/80 dark:border-slate-700/60 dark:bg-slate-800/80 dark:text-slate-200'}`}
+              >
+                <Info className="w-4 h-4" />
+                关于
+                <ChevronDown className="w-3.5 h-3.5" />
+              </GlassDropdownMenuTrigger>
+              <GlassDropdownMenuContent align="end" className="w-52">
+                <GlassDropdownMenuItem onSelect={() => setActiveTab('rates')} className={activeTab === 'rates' ? 'font-semibold' : ''}>
                   <Database className="w-4 h-4 shrink-0" />
                   利率数据中心
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => { setActiveTab('guide'); setAboutOpen(false); }}
-                  className={`lg-select-option ${activeTab === 'guide' ? 'lg-select-option-selected' : ''}`}
-                >
+                </GlassDropdownMenuItem>
+                <GlassDropdownMenuItem onSelect={() => setActiveTab('guide')} className={activeTab === 'guide' ? 'font-semibold' : ''}>
                   <HelpCircle className="w-4 h-4 shrink-0" />
                   裁判规则说明
-                </button>
-              </div>
-            )}
+                </GlassDropdownMenuItem>
+              </GlassDropdownMenuContent>
+            </GlassDropdownMenu>
           </div>
 
           {onLogout && (
@@ -1344,13 +1315,13 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                   <button
                     onClick={() => setShowApiPanel(!showApiPanel)}
                     title="悬浮窗实时展示大模型 API 原始输出（思考过程与 JSON 正文），用于确认运行状态与排查超时"
-                    className={`relative inline-flex justify-center items-center gap-2 h-12 px-4 rounded-xl text-sm font-medium border transition-all ${
+                    className={`relative inline-flex justify-center items-center gap-2 h-12 px-6 rounded-full text-[15px] font-semibold border transition-all ${
                       showApiPanel
                         ? 'bg-cyan-950 text-cyan-200 border-cyan-600/60 shadow-lg shadow-cyan-900/40'
                         : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800 hover:text-cyan-200'
                     }`}
                   >
-                    <Code2 className="w-4 h-4 text-cyan-400" />
+                    <Code2 className="w-[18px] h-[18px] text-cyan-400" />
                     <span>模型原始输出</span>
                     {apiRunning && (
                       <span className="absolute -top-1 -right-1 flex h-3 w-3">
@@ -1373,8 +1344,8 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                       </>
                     ) : (
                       <>
-                        <Sparkles className="w-4 h-4 text-amber-300 animate-bounce" />
-                        <span>⚡ 启动真实大模型智能解析与债权清算</span>
+                        <Sparkles className="w-[18px] h-[18px] text-amber-300" />
+                        <span>启动真实大模型智能解析与债权清算</span>
                       </>
                     )}
                   </PrimaryButton>
@@ -1611,14 +1582,15 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                                       e.stopPropagation();
                                       handleSelectClient(client);
                                     }}
-                                    className={`px-2 sm:px-3 py-1 rounded-lg text-xs font-semibold transition ${
+                                    className={`inline-flex h-7 items-center justify-center gap-1 px-2 sm:px-3 rounded-lg text-xs font-semibold transition ${
                                       isSelected
                                         ? 'bg-blue-600 text-white shadow'
                                         : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'
                                     }`}
                                   >
+                                    {isSelected ? <Check className="w-3.5 h-3.5 shrink-0" /> : <Crosshair className="w-3.5 h-3.5 shrink-0" />}
                                     <span className="sm:hidden">{isSelected ? '正在' : '选定'}</span>
-                                    <span className="hidden sm:inline">{isSelected ? '✓ 正在清算' : '🎯 选定清算'}</span>
+                                    <span className="hidden sm:inline">{isSelected ? '正在清算' : '选定清算'}</span>
                                   </button>
                                 </td>
                               </tr>
@@ -1694,7 +1666,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                           className="inline-flex justify-center items-center h-7 px-2.5 rounded-lg text-xs font-medium text-rose-400 hover:bg-rose-950/40 border border-transparent hover:border-rose-900/60 transition flex items-center gap-1"
                           title="移除扣款流水明细"
                         >
-                          <Trash2 className="w-3 h-3" /> 清空流水
+                          <Trash2 className="w-3.5 h-3.5" /> 清空流水
                         </button>
                       </div>
                     </div>
@@ -1757,7 +1729,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                                     type="checkbox"
                                     checked={isSelected}
                                     onChange={() => handleToggleRepayment(r.id)}
-                                    className="w-3.5 h-3.5 rounded bg-slate-900 border-slate-700 text-emerald-600 focus:ring-0 cursor-pointer"
+                                    className="w-4 h-4 rounded bg-slate-900 border-slate-700 text-emerald-600 focus:ring-0 cursor-pointer"
                                   />
                                 </td>
                                 <td className="px-2 py-2.5 text-slate-400 font-mono hidden sm:table-cell">{idx + 1}</td>
@@ -2130,7 +2102,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                       repayments: repayments.filter(r => r.selected !== false),
                       executionDueDate: params?.executionDueDate,
                     }); }}
-                    className="inline-flex w-full sm:w-auto shrink-0 justify-center sm:justify-start items-center gap-2 h-10 px-4 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
+                    className="inline-flex w-full sm:w-auto shrink-0 justify-center sm:justify-start items-center gap-2 h-10 px-5 rounded-full text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
                   >
                     <Download className="w-4 h-4" /> 导出“法院蓝”制式 Excel 证据清单
                   </button>
@@ -2687,7 +2659,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
             ref={apiPanelScrollRef}
             className="flex-1 m-0 p-3 overflow-y-auto overflow-x-hidden whitespace-pre-wrap break-all text-xs leading-relaxed font-mono text-slate-300"
           >
-            {apiLog || '等待发起请求…点击「⚡ 启动真实大模型智能解析与债权清算」后，此处将实时显示模型思考过程与 JSON 原始输出。'}
+            {apiLog || '等待发起请求…点击「启动真实大模型智能解析与债权清算」后，此处将实时显示模型思考过程与 JSON 原始输出。'}
           </pre>
         </div>
       )}

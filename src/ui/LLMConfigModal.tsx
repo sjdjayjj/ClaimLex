@@ -177,9 +177,9 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="w-9 h-9 grid place-items-center text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition"
+            className="w-10 h-10 grid place-items-center text-slate-400 hover:text-white rounded-full hover:bg-slate-800 transition"
           >
-            <X className="w-5 h-5" />
+            <X className="w-[18px] h-[18px]" />
           </button>
         </div>
 
@@ -246,7 +246,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                   <button
                     type="button"
                     onClick={applyUrlFix}
-                    className="shrink-0 inline-flex items-center h-7 px-2.5 bg-amber-600 hover:bg-amber-500 text-slate-950 font-semibold rounded-lg text-[11px] transition shadow"
+                    className="shrink-0 inline-flex items-center h-7 px-2.5 bg-amber-600 hover:bg-amber-500 text-slate-950 font-semibold rounded-lg text-xs transition shadow"
                   >
                     一键更正
                   </button>
@@ -271,7 +271,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                 placeholder="例如 deepseek-flash、qwen-plus、moonshot-v1-32k 等"
                 className="w-full h-10 px-3.5 bg-slate-900 border border-slate-700 rounded-[10px] text-white font-mono text-xs focus:outline-none focus:border-blue-500"
               />
-              <div className="mt-2 space-y-1.5 text-[11px]">
+              <div className="mt-2 space-y-1.5 text-xs">
                 <span className="block text-xs text-slate-400">常用/最新模型快速填充:</span>
                 <div className="grid grid-cols-2 sm:grid-cols-6 gap-1.5">
                 {[
@@ -319,7 +319,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowApiKey(!showApiKey)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200"
+                  className="absolute right-1 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-slate-400 hover:text-slate-200"
                 >
                   {showApiKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -413,7 +413,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                       onChange={e => setConfig({ ...config, useLocalProxy: e.target.checked })}
                       className="sr-only peer"
                     />
-                    <div className="relative w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                    <div className="relative w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 peer-checked:after:border-white after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
                   </label>
                 </div>
 
@@ -486,7 +486,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
                             type="checkbox"
                             checked={item.enabled}
                             onChange={e => handleUpdateHeader(idx, 'enabled', e.target.checked)}
-                            className="rounded border-slate-700 bg-slate-900 text-blue-600"
+                            className="h-4 w-4 shrink-0 rounded border-slate-700 bg-slate-900 text-blue-600"
                           />
                           <input
                             type="text"
@@ -547,7 +547,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
             type="button"
             onClick={handleTestConnection}
             disabled={isTesting || !config.apiUrl.trim()}
-            className="flex items-center justify-center gap-2 w-full sm:w-auto h-10 px-4 bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-200 rounded-xl text-sm font-medium transition border border-slate-700"
+            className="flex items-center justify-center gap-2 w-full sm:w-auto h-10 px-5 bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-200 rounded-full text-sm font-medium transition border border-slate-700"
           >
             {isTesting ? (
               <>
@@ -556,7 +556,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
               </>
             ) : (
               <>
-                <Server className="w-3.5 h-3.5 text-blue-400" />
+                <Server className="w-4 h-4 text-blue-400" />
                 测试 API 连通性
               </>
             )}
@@ -566,7 +566,7 @@ export const LLMConfigModal: React.FC<LLMConfigModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center h-10 px-4 rounded-xl border border-slate-700/60 bg-slate-800/60 hover:bg-slate-700/80 text-slate-300 hover:text-white text-sm font-medium transition"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center h-10 px-5 rounded-full border border-slate-700/60 bg-slate-800/60 hover:bg-slate-700/80 text-slate-300 hover:text-white text-sm font-medium transition"
             >
               取消
             </button>
