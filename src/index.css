@@ -1359,8 +1359,14 @@ html.light .lg-official-select-amber button[data-glass-host] { color: #b45309; }
 .lg-alert-pane { color: var(--lg-ink); background-color: var(--lg-pop) !important; }
 .lg-alert-pane button { color: #fff !important; }
 
-/* 官方 Toast：关列表头 haze 的实时 backdrop 层，兜底面统一磨砂 */
-[class*="group/toaster"] { height: var(--toast-front-height, 64px); min-height: 56px; }
+/* 官方 Toast：关列表头 haze 的实时 backdrop 层，兜底面统一磨砂。
+   区域是 popover 顶层、固定右上 360×56 且 pointer-events:auto，
+   空状态也会盖住顶栏右组按钮吃掉点击（2026-12-17 用户实测打印/关于/账号无反应，
+   elementFromPoint 量测命中 section.group/toaster）。区域整体穿透，
+   只有 toast 本体与其按钮可点，hover 暂停/滑动/关闭不受影响。 */
+[class*="group/toaster"] { height: var(--toast-front-height, 64px); min-height: 56px; pointer-events: none !important; }
+[class*="group/toaster"] [data-glass-toast],
+[class*="group/toaster"] button { pointer-events: auto; }
 [class*="group/toaster"][data-listed] { height: auto; min-height: 120px; }
 [class*="group/toaster"] * {
   -webkit-backdrop-filter: none !important;

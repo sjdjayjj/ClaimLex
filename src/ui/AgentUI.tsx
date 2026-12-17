@@ -1193,27 +1193,52 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
                   </div>
                 </div>
 
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  onChange={(e) => e.target.files?.[0] && handleFileUpload(e.target.files[0])}
-                  accept=".pdf"
-                  className="hidden"
-                />
-                <button
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={isUploading}
-                  className="inline-flex h-8 w-full shrink-0 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-3.5 text-xs font-semibold text-white shadow-md shadow-blue-600/20 transition-all hover:from-blue-500 hover:to-indigo-500 sm:w-[calc((100%-0.5rem)/2)] lg:w-[calc((100%-1.5rem)/4)]"
-                >
-                  {isUploading ? <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" /> : <FileUp className="w-3.5 h-3.5 shrink-0" />}
-                  {isUploading ? '正在深度解析 PDF...' : '上传裁判文书 (PDF)'}
-                </button>
+                {/* 上传类同类功能并排：上传裁判文书 + 导入扣款明细，同蓝色主样式等宽 */}
+                <div className="grid w-full shrink-0 grid-cols-2 gap-2 sm:w-[calc((100%-1rem)*2/3+0.5rem)]">
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={(e) => e.target.files?.[0] && handleFileUpload(e.target.files[0])}
+                    accept=".pdf"
+                    className="hidden"
+                  />
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isUploading}
+                    className="inline-flex h-full min-h-8 w-full min-w-0 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-3 text-center text-xs font-semibold leading-tight text-white shadow-md shadow-blue-600/20 transition-all hover:from-blue-500 hover:to-indigo-500"
+                  >
+                    {isUploading ? <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" /> : <FileUp className="w-3.5 h-3.5 shrink-0" />}
+                    {isUploading ? '正在深度解析 PDF...' : '上传裁判文书 (PDF)'}
+                  </button>
+                  <input
+                    type="file"
+                    ref={repaymentFileInputRef}
+                    multiple
+                    onChange={(e) => {
+                      if (e.target.files && e.target.files.length > 0) {
+                        handleRepaymentPdfUpload(e.target.files);
+                      }
+                      e.target.value = '';
+                    }}
+                    accept=".pdf,application/pdf"
+                    className="hidden"
+                  />
+                  <button
+                    onClick={() => repaymentFileInputRef.current?.click()}
+                    disabled={isUploading}
+                    className="inline-flex h-full min-h-8 w-full min-w-0 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-3 text-center text-xs font-semibold leading-tight text-white shadow-md shadow-blue-600/20 transition-all hover:from-blue-500 hover:to-indigo-500"
+                    title="独立上传并提取行内《个人贷款扣款回单》PDF 表格流水（多协议号案件可一次选中多份回单，每个协议号一份，系统将按协议号分账）"
+                  >
+                    <FileUp className="w-3.5 h-3.5 shrink-0" /> 导入扣款明细 (PDF，可多选)
+                  </button>
+                </div>
               </div>
 
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 pb-4 border-b border-slate-800">
+              {/* 样例类：三个样例按钮等宽一行 */}
+              <div className="grid grid-cols-3 gap-2 pb-4 border-b border-slate-800">
                 <button
                   onClick={loadSample}
-                  className="inline-flex w-full min-w-0 justify-center items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold leading-tight text-center bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition-all shadow-sm"
+                  className="inline-flex w-full min-w-0 justify-center items-center gap-1.5 h-full min-h-8 px-2 sm:px-3 rounded-lg text-xs font-semibold leading-tight text-center bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition-all shadow-sm"
                   title="载入普通单一案件判决书示例"
                 >
                   <Flask className="w-3.5 h-3.5 shrink-0 text-blue-400" /> 单一案件样例
@@ -1221,7 +1246,7 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
 
                 <button
                   onClick={loadBatchSample}
-                  className="inline-flex w-full min-w-0 justify-center items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold leading-tight text-center bg-blue-950 text-blue-300 border border-blue-700/60 hover:bg-blue-900/80 transition-all shadow-sm"
+                  className="inline-flex w-full min-w-0 justify-center items-center gap-1.5 h-full min-h-8 px-2 sm:px-3 rounded-lg text-xs font-semibold leading-tight text-center bg-blue-950 text-blue-300 border border-blue-700/60 hover:bg-blue-900/80 transition-all shadow-sm"
                   title="载入包含《原告诉讼请求附表》的批量案件裁判文书示例（含多位借款人）"
                 >
                   <Flask className="w-3.5 h-3.5 shrink-0 text-indigo-400" /> 载入批量案件附表样例 (消金系列案)
@@ -1229,33 +1254,12 @@ export const AgentUI: React.FC<AgentUIProps> = ({ sessionUsername, onLogout }) =
 
                 <button
                   onClick={handleLoadSampleReceipt}
-                  className="inline-flex w-full min-w-0 justify-center items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold leading-tight text-center bg-emerald-950 text-emerald-300 border border-emerald-700/60 hover:bg-emerald-900/80 transition-all shadow-sm"
+                  className="inline-flex w-full min-w-0 justify-center items-center gap-1.5 h-full min-h-8 px-2 sm:px-3 rounded-lg text-xs font-semibold leading-tight text-center bg-emerald-950 text-emerald-300 border border-emerald-700/60 hover:bg-emerald-900/80 transition-all shadow-sm"
                   title="载入银行个人贷款扣款回单明细流水示例（秦某 25.87万元借款扣款表）"
                 >
                   <Flask className="w-3.5 h-3.5 shrink-0 text-emerald-400" /> 载入扣款回单流水样例
                 </button>
 
-                <input
-                  type="file"
-                  ref={repaymentFileInputRef}
-                  multiple
-                  onChange={(e) => {
-                    if (e.target.files && e.target.files.length > 0) {
-                      handleRepaymentPdfUpload(e.target.files);
-                    }
-                    e.target.value = '';
-                  }}
-                  accept=".pdf,application/pdf"
-                  className="hidden"
-                />
-                <button
-                  onClick={() => repaymentFileInputRef.current?.click()}
-                  disabled={isUploading}
-                  className="inline-flex w-full min-w-0 justify-center items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold leading-tight text-center bg-emerald-900/60 hover:bg-emerald-800 text-emerald-200 border border-emerald-700/60 transition-all shadow-sm"
-                  title="独立上传并提取行内《个人贷款扣款回单》PDF 表格流水（多协议号案件可一次选中多份回单，每个协议号一份，系统将按协议号分账）"
-                >
-                  <FileUp className="w-3.5 h-3.5 shrink-0 text-emerald-400" /> 导入扣款明细 (PDF，可多选)
-                </button>
               </div>
 
               {/* 扫描件提示 */}
